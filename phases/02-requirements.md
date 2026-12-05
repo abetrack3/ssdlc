@@ -14,12 +14,12 @@ A requirement nobody can test can't be verified, by you or by an agent. NFRs lef
 
 ## Inputs
 
-- Approved `docs/product/brief.md` and `GLOSSARY.md`.
+- Approved [[docs/product/brief|docs/product/brief.md]] and [[GLOSSARY|GLOSSARY.md]].
 
 ## Steps
 
-1. **Draft the PRD**: write `docs/product/prd.md` from [[docs/sdlc/templates/prd|../templates/prd.md]]. List capabilities with IDs (`CAP-01`…), each with user stories, acceptance criteria and a priority (Must / Should / Could / Won't). Keep it at product level. Per-feature detail comes in Phase 4.
-2. **Draft the requirements**: write `docs/product/requirements.md` from [[docs/sdlc/templates/requirements|../templates/requirements.md]], covering business rules (`BR-01`…), NFRs with measurable targets (`NFR-01`…) and constraints.
+1. **Draft the PRD**: write [[docs/product/prd|docs/product/prd.md]] from [[docs/sdlc/templates/prd|../templates/prd.md]]. List capabilities with IDs (`CAP-01`…), each with user stories, acceptance criteria and a priority (Must / Should / Could / Won't). Keep it at product level. Per-feature detail comes in Phase 4.
+2. **Draft the requirements**: write [[docs/product/requirements|docs/product/requirements.md]] from [[docs/sdlc/templates/requirements|../templates/requirements.md]], covering business rules (`BR-01`…), NFRs with measurable targets (`NFR-01`…) and constraints.
 3. **Stress-test**: run `/grill-me` against both drafts to hunt for missing cases, contradictions and untestable wording. Fix what it finds.
 4. **Gate**: run `/gate 2`.
 
@@ -31,8 +31,8 @@ The IDs *are* the traceability matrix: feature specs cite CAP/BR/NFR IDs, ticket
 
 | Artifact | Path | Template |
 |---|---|---|
-| PRD | `docs/product/prd.md` | [[docs/sdlc/templates/prd\|prd.md]] |
-| Requirements (lightweight SRS) | `docs/product/requirements.md` | [[docs/sdlc/templates/requirements\|requirements.md]] |
+| PRD | [[docs/product/prd\|docs/product/prd.md]] | [[docs/sdlc/templates/prd\|prd.md]] |
+| Requirements (lightweight SRS) | [[docs/product/requirements\|docs/product/requirements.md]] | [[docs/sdlc/templates/requirements\|requirements.md]] |
 
 ## Done when
 

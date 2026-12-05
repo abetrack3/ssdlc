@@ -1,7 +1,6 @@
 ---
 maturity: draft
 ---
-
 # Gates
 
 A gate is the point where an artifact stops being a draft and becomes something later work can build on. Agents prepare the evidence; **you approve**. Run a gate with `/gate <N>`.
@@ -16,7 +15,7 @@ A gate is the point where an artifact stops being a draft and becomes something 
 
 ## G1 Business
 
-Evidence: `docs/product/brief.md`, `GLOSSARY.md`
+Evidence: [[docs/product/brief|docs/product/brief.md]], [[GLOSSARY|GLOSSARY.md]]
 
 - [ ] The problem is stated from the user's side, along with how they cope today
 - [ ] Target users are specific enough to picture one person
@@ -27,7 +26,7 @@ Evidence: `docs/product/brief.md`, `GLOSSARY.md`
 
 ## G2 Requirements
 
-Evidence: `docs/product/prd.md`, `docs/product/requirements.md`
+Evidence: [[docs/product/prd|docs/product/prd.md]], [[docs/product/requirements|docs/product/requirements.md]]
 
 - [ ] Every capability has an ID, a priority and acceptance criteria
 - [ ] Every acceptance criterion can be observed (pass/fail is clear)
@@ -38,7 +37,7 @@ Evidence: `docs/product/prd.md`, `docs/product/requirements.md`
 
 ## G3 Design
 
-Evidence: `docs/architecture.md`, `docs/adr/`, `docs/product/ux-flows.md`
+Evidence: [[docs/architecture|docs/architecture.md]], `docs/adr/`, [[docs/product/ux-flows|docs/product/ux-flows.md]]
 
 - [ ] Every NFR maps to a design element
 - [ ] The stack ADR is accepted; other hard-to-reverse choices have ADRs

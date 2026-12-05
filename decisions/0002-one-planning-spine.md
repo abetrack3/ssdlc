@@ -14,6 +14,6 @@ Two installed skill sets each offered a complete idea → plan → implement flo
 
 ## Consequences
 
-- The competing skills are hidden through `skillOverrides` in `.claude/settings.json` (listed in `tooling.md`), and Superpowers' quality skills are kept.
-- The process follows the Matt Pocock skills' file conventions (root `GLOSSARY.md`, `docs/adr/`, specs in the tracker) instead of inventing its own.
-- BRD/PRD/SRS-level product docs aren't covered by those skills, so Phases 1–3 add `brief.md`, `prd.md`, `requirements.md` and `architecture.md`.
+- The competing skills are hidden through `skillOverrides` in `.claude/settings.json` (listed in [[docs/sdlc/tooling|tooling.md]]), and Superpowers' quality skills are kept.
+- The process follows the Matt Pocock skills' file conventions (root [[GLOSSARY|GLOSSARY.md]], `docs/adr/`, specs in the tracker) instead of inventing its own.
+- BRD/PRD/SRS-level product docs aren't covered by those skills, so Phases 1–3 add [[docs/product/brief|brief.md]], [[docs/product/prd|prd.md]], [[docs/product/requirements|requirements.md]] and [[docs/architecture|architecture.md]].

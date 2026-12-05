@@ -5,7 +5,7 @@ approved:
 
 # PRD: {product name}
 
-Source: `docs/product/brief.md` (approved {date})
+Source: [[docs/product/brief|docs/product/brief.md]] (approved {date})
 
 ## Capabilities
 

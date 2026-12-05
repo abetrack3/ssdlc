@@ -5,7 +5,7 @@ maturity: draft
 
 # The process
 
-How software gets built here, by one developer (you, the product owner and final approver) working with AI agents. This folder is **project-agnostic**. To start a new product, copy it along with `.claude/` and the working rules in `CLAUDE.md`. The product's own material lives outside this folder, mapped in the project's `docs/README.md`.
+How software gets built here, by one developer (you, the product owner and final approver) working with AI agents. This folder is **project-agnostic**. To start a new product, copy it along with `.claude/` and the working rules in [[CLAUDE|CLAUDE.md]]. The product's own material lives outside this folder, mapped in the project's [[docs/README|docs/README.md]].
 
 ## Principles
 
@@ -18,15 +18,15 @@ How software gets built here, by one developer (you, the product owner and final
 
 ## Lifecycle
 
-| # | Phase | Question it answers | Main outputs | Gate |
-|---|---|---|---|---|
-| 1 | [[docs/sdlc/phases/01-discovery\|Discovery]] | Is this worth building, and for whom? | brief, glossary | G1 Business |
-| 2 | [[docs/sdlc/phases/02-requirements\|Requirements]] | What must it do, and how well? | PRD, requirements | G2 Requirements |
-| 3 | [[docs/sdlc/phases/03-design\|Design]] | How will it be structured? | architecture, ADRs, UX flows | G3 Design |
-| 4 | [[docs/sdlc/phases/04-planning\|Planning]] | What exactly is the next slice? | feature spec, tickets | G4 Task |
-| 5 | [[docs/sdlc/phases/05-build\|Build]] | Does the slice work and match its spec? | code, tests, PR | G5 Quality |
-| 6 | [[docs/sdlc/phases/06-verify-release\|Verify & release]] | Is it safe to ship? | release notes, rollback plan | G6 Release |
-| 7 | [[docs/sdlc/phases/07-operate\|Operate]] | What is reality telling us? | metrics, incidents, feedback | back to 1 or 2 |
+| #   | Phase                                                    | Question it answers                     | Main outputs                 | Gate            |
+| --- | -------------------------------------------------------- | --------------------------------------- | ---------------------------- | --------------- |
+| 1   | [[docs/sdlc/phases/01-discovery\|Discovery]]             | Is this worth building, and for whom?   | brief, glossary              | G1 Business     |
+| 2   | [[docs/sdlc/phases/02-requirements\|Requirements]]       | What must it do, and how well?          | PRD, requirements            | G2 Requirements |
+| 3   | [[docs/sdlc/phases/03-design\|Design]]                   | How will it be structured?              | architecture, ADRs, UX flows | G3 Design       |
+| 4   | [[docs/sdlc/phases/04-planning\|Planning]]               | What exactly is the next slice?         | feature spec, tickets        | G4 Task         |
+| 5   | [[docs/sdlc/phases/05-build\|Build]]                     | Does the slice work and match its spec? | code, tests, PR              | G5 Quality      |
+| 6   | [[docs/sdlc/phases/06-verify-release\|Verify & release]] | Is it safe to ship?                     | release notes, rollback plan | G6 Release      |
+| 7   | [[docs/sdlc/phases/07-operate\|Operate]]                 | What is reality telling us?             | metrics, incidents, feedback | back to 1 or 2  |
 
 Phases 1–3 run once per product, and again for a major change in direction. Phases 4–5 form the **feature loop**, repeated for every capability. The flow isn't strictly one-way: going back a phase is normal. The failure is going back *silently*, for example code that quietly drifts from an approved spec.
 
@@ -72,7 +72,7 @@ Move up a level only when its condition shows up in practice. **Current: Level 1
 ## Contents
 
 - `phases/`: one file per phase: purpose, inputs, steps, outputs, gate, tools, lessons
-- `gates.md`, `decision-rights.md`, `tooling.md`
+- [[docs/sdlc/gates|gates.md]], [[docs/sdlc/decision-rights|decision-rights.md]], [[docs/sdlc/tooling|tooling.md]]
 - `templates/`: starting points for the artifacts (brief, PRD, requirements, architecture, retro, process decision)
 - `decisions/`: why the process is the way it is
-- `CHANGELOG.md`: process versions
+- [[docs/sdlc/CHANGELOG|CHANGELOG.md]]: process versions

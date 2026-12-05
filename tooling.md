@@ -37,13 +37,13 @@ User-level skills in `~/.claude/skills/` that this process assumes:
 - **Other**: `unlazy`, `research`
 - Tools: `git`, `node` (runs the project hook). `gh` is needed only if the tracker is GitHub Issues.
 
-Once per new repo, run `/setup-matt-pocock-skills`. It records the tracker choice in `docs/agents/` and adds an "Agent skills" block to `CLAUDE.md`.
+Once per new repo, run `/setup-matt-pocock-skills`. It records the tracker choice in `docs/agents/` and adds an "Agent skills" block to [[CLAUDE|CLAUDE.md]].
 
 ## File conventions inherited from the skills
 
 Following these keeps the process and the tools from pulling in different directions:
 
-- `GLOSSARY.md` at the repo root; ADRs in `docs/adr/NNNN-slug.md`. Both are created lazily, when the first term or decision is resolved.
+- [[GLOSSARY|GLOSSARY.md]] at the repo root; ADRs in `docs/adr/NNNN-slug.md`. Both are created lazily, when the first term or decision is resolved.
 - Specs and tickets live in the issue tracker. With the local tracker that means `.scratch/<feature>/spec.md` and `.scratch/<feature>/issues/NN-slug.md`, **committed to git**: they are artifacts, not scratch.
 
 ## Hidden in this repo

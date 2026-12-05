@@ -18,20 +18,20 @@ The decisions made here are the ones that are expensive to reverse. Recording th
 
 ## Steps
 
-1. **Draft the architecture**: write `docs/architecture.md` from [[docs/sdlc/templates/architecture|../templates/architecture.md]]. Cover context, components, data model, interfaces, deployment, a short threat list (what could go wrong and how it is mitigated), and how each NFR is met.
+1. **Draft the architecture**: write [[docs/architecture|docs/architecture.md]] from [[docs/sdlc/templates/architecture|../templates/architecture.md]]. Cover context, components, data model, interfaces, deployment, a short threat list (what could go wrong and how it is mitigated), and how each NFR is met.
 2. **Record the decisions**: write ADRs in `docs/adr/` through the `domain-modeling` skill for each decision that is hard to reverse, surprising without context, and a real trade-off. The stack choice always qualifies.
 3. **Prototype open questions**: when a design question can't be settled on paper, run `/prototype` to answer it with throwaway code, then record the decision. Keep only the decision, not the prototype.
-4. **Sketch UX flows**: write user flows for the Must capabilities to `docs/product/ux-flows.md` (text, Mermaid or sketches). Visual polish waits for Level 3.
+4. **Sketch UX flows**: write user flows for the Must capabilities to [[docs/product/ux-flows|docs/product/ux-flows.md]] (text, Mermaid or sketches). Visual polish waits for Level 3.
 5. **Plan the walking skeleton**: the first feature's first ticket will set up the stack, test runner, CI and one trivial end-to-end path. Note it in the architecture doc.
-6. **Gate**: run `/gate 3`, then add the stack's test, lint and typecheck commands to `CLAUDE.md`.
+6. **Gate**: run `/gate 3`, then add the stack's test, lint and typecheck commands to [[CLAUDE|CLAUDE.md]].
 
 ## Outputs
 
 | Artifact | Path | Template |
 |---|---|---|
-| Architecture | `docs/architecture.md` | [[docs/sdlc/templates/architecture\|architecture.md]] |
+| Architecture | [[docs/architecture\|docs/architecture.md]] | [[docs/sdlc/templates/architecture\|architecture.md]] |
 | ADRs | `docs/adr/NNNN-slug.md` | the `domain-modeling` skill's ADR format |
-| UX flows | `docs/product/ux-flows.md` | none yet |
+| UX flows | [[docs/product/ux-flows\|docs/product/ux-flows.md]] | none yet |
 
 ## Done when
 
