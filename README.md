@@ -5,7 +5,7 @@ maturity: draft
 
 # The process
 
-How software gets built here, by one developer (you, the product owner and final approver) working with AI agents. This folder is **project-agnostic**. To start a new product, copy it along with `.claude/` and the working rules in [[CLAUDE|[[AGENTS|AGENTS.md]]. The product's own material lives outside this folder, mapped in the project's [[docs/README|docs/README.md]].
+How software gets built here, by one developer (you, the product owner and final approver) working with AI agents. This folder is **project-agnostic**. To start a new product, copy it along with `.claude/` and the working rules in [[AGENTS|AGENTS.md]]. The product's own material lives outside this folder, mapped in the project's [[docs/README|docs/README.md]].
 
 ## Principles
 

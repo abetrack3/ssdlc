@@ -37,7 +37,7 @@ User-level skills in `~/.claude/skills/` that this process assumes:
 - **Other**: `unlazy`, `research`
 - Tools: `git`, `node` (runs the project hook). `gh` is needed only if the tracker is GitHub Issues.
 
-Once per new repo, run `/setup-matt-pocock-skills`. It records the tracker choice in `docs/agents/` and adds an "Agent skills" block to [[CLAUDE|[[AGENTS|AGENTS.md]].
+Once per new repo, run `/setup-matt-pocock-skills`. It records the tracker choice in `docs/agents/` and adds an "Agent skills" block to [[AGENTS|AGENTS.md]].
 
 ## File conventions inherited from the skills
 

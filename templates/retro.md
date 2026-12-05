@@ -24,7 +24,7 @@ Each row becomes an edit to `docs/sdlc/` plus a CHANGELOG entry.
 
 ## Environment changes
 
-{Changes to [[CLAUDE|[[AGENTS|AGENTS.md]], hooks, permissions or skills that `/retro` suggested, and whether they were applied.}
+{Changes to [[AGENTS|AGENTS.md]], hooks, permissions or skills that `/retro` suggested, and whether they were applied.}
 
 ## Adoption level check
 
