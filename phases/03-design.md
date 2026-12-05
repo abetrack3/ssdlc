@@ -23,7 +23,7 @@ The decisions made here are the ones that are expensive to reverse. Recording th
 3. **Prototype open questions**: when a design question can't be settled on paper, run `/prototype` to answer it with throwaway code, then record the decision. Keep only the decision, not the prototype.
 4. **Sketch UX flows**: write user flows for the Must capabilities to [[docs/product/ux-flows|docs/product/ux-flows.md]] (text, Mermaid or sketches). Visual polish waits for Level 3.
 5. **Plan the walking skeleton**: the first feature's first ticket will set up the stack, test runner, CI and one trivial end-to-end path. Note it in the architecture doc.
-6. **Gate**: run `/gate 3`, then add the stack's test, lint and typecheck commands to [[CLAUDE|CLAUDE.md]].
+6. **Gate**: run `/gate 3`, then add the stack's test, lint and typecheck commands to [[CLAUDE|[[AGENTS|AGENTS.md]].
 
 ## Outputs
 
