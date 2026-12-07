@@ -14,6 +14,15 @@ Process version used: {x.y.z}
 
 {Where time was lost, where the agent drifted, where a gate missed something, where docs were unclear.}
 
+## Is the process working?
+
+| Question | Answer, with evidence |
+|---|---|
+| Could the agent understand the approved requirement without being re-told the context? | {…} |
+| Did it implement without violating architecture or business rules? | {…} |
+| Could the result be independently tested and reviewed? | {…} |
+| Could the same process run again for the next feature unchanged? | {…} |
+
 ## Process lessons → promote
 
 Each row becomes an edit to `docs/sdlc/` plus a CHANGELOG entry.

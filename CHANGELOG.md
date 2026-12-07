@@ -1,6 +1,22 @@
 # Process changelog
 
-Versioning: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
+Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
+
+## 0.2.0: 2026-12-06
+
+Rewritten so that a fresh project holding only `docs/sdlc/` has complete instructions for every phase. Driven by a review of the full source conversation ("Agentic SDLC Planning", including its eight diagrams) and both research reports, which 0.1.0 had used only in part.
+
+- **Diagrams integrated as Mermaid** into the docs that use them: lifecycle map, feature loop and adoption roadmap (README); document chain and ID chain (artifacts); operating model (operating-model); gate flow (gates); tool map and context retrieval policy (tooling); SDD stages (phase 4); spec discrepancy (phase 5); one step diagram per phase.
+- **New docs:** [[docs/sdlc/artifacts|artifacts.md]] (document taxonomy incl. BRD/MRD/PRD/SRS, always-maintain vs create-when-justified, producers and consumers, IDs and traceability, repository layout); [[docs/sdlc/operating-model|operating-model.md]] (agent vs skill vs tool vs workflow, logical roles, RACI, handoffs, sessions, when to add subagents); [[docs/sdlc/phases/00-setup|Phase 0: Setup]] (seed copy, skill verification, branch protection, tracker, AGENTS.md contents, guardrail checks).
+- **Phases 6 and 7 completed** (previously stubs), with G6 expanded and new templates: release, runbook, incident. New templates for UX flows and test strategy; architecture template gains C4, ER and STRIDE prompts; PRD template gains functional areas and failure-case criteria; retro template gains the four "is the process working?" questions.
+- **Every phase doc** now has entry criteria, roles, a step diagram and common failure modes.
+- **Gates:** gate-flow diagram, evidence table, Definition of Ready and Done, change-control table; G3 adds test strategy and interfaces; G4 adds the ticket contract and a cross-artifact consistency check; G5 adds a conditional `/security-review`.
+- **Tooling:** status for every tool considered (20), the context retrieval policy (escalation order, what each mechanism saves, how to adopt a code-intelligence tool), tool trust rules, and skill visibility checks. Decision [[docs/sdlc/decisions/0003-tool-choice-full-comparison|0003]] (proposed) re-argues the planning-flow choice against the installed alternatives.
+- **README:** principles from the source conversation, milestones M0–M4, working cadence, process success questions, the "two projects" rule, anti-patterns and drift signals; adoption levels with evidence-based triggers.
+- **Decision rights:** rows for dependencies, migrations, CI and config changes, direct pushes, staging deploys, tool adoption.
+- The "write down what you have done" principle now governs `maturity:` labels, not whether instructions exist. The `stub` maturity level is retired.
+- Versioning rule clarified for `0.x`.
+- **Checked against the installed skills' sources.** `/code-review` takes its Standards axis from files such as `CODING_STANDARDS.md`, so Phase 3 now writes that file from a new [[docs/sdlc/templates/coding-standards|coding-standards template]], with the Phase 5 coding rules included by reference, and G3 checks it. `/retro` only proposes environment changes and writes no file, so the Phase 5 retro step now has two parts: the retro file from the template, then `/retro`.
 
 ## 0.1.0: 2026-11-30
 

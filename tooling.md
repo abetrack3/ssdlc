@@ -4,40 +4,239 @@ maturity: draft
 
 # Tooling
 
-Which tool is used at which step, what must be installed to reproduce this setup, and what is deliberately left out for now.
+Which tool is used at which step, every tool that was considered and its status, the context retrieval policy, and what must be installed to reproduce this setup. One tool per job: when two tools do the same job, this file names the chosen one.
+
+## Tool map
+
+Where tools fit in the lifecycle. Solid boxes are adopted now (Level 1); dashed links are candidates for a later level, adopted only when their trigger shows up.
+
+```mermaid
+flowchart TB
+    subgraph DISC["01 DISCOVERY"]
+        D1["Grill the idea, build the glossary<br/>/grill-with-docs"]
+        D2["Research gaps<br/>/research"]
+    end
+
+    subgraph REQ["02 REQUIREMENTS"]
+        R1["PRD and requirements<br/>templates"]
+        R2["Stress-test<br/>/grill-me"]
+    end
+
+    subgraph DES["03 DESIGN"]
+        A1["Architecture, ADRs<br/>template, domain-modeling"]
+        A2["Open design questions<br/>/prototype"]
+        U1["UX flows<br/>template"]
+    end
+
+    subgraph PLAN["04 PLANNING"]
+        P1["Feature spec<br/>/to-spec"]
+        P2["Tickets<br/>/to-tickets"]
+    end
+
+    subgraph BUILD["05 BUILD"]
+        B1["Plan mode"]
+        B2["/implement with tdd"]
+        B3["/code-review, /security-review"]
+        B4["verification-before-completion, unlazy"]
+    end
+
+    subgraph REL["06 VERIFY AND RELEASE"]
+        V1["Acceptance on staging,<br/>release template"]
+    end
+
+    subgraph OPS["07 OPERATE"]
+        O1["Runbooks, incidents,<br/>templates"]
+    end
+
+    subgraph GATE["EVERY GATE"]
+        G1["/gate N"]
+    end
+
+    subgraph CTX["CONTEXT RETRIEVAL (all phases)"]
+        C1["Grep, Glob, ripgrep, IDE navigation"]
+    end
+
+    subgraph LATER["LATER LEVELS (candidates)"]
+        L3U["L3: Impeccable, UI/UX Pro Max, Unslop"]
+        L3Q["L3: gstack /qa and /review, Ponytail review"]
+        L4["L4: Graphify OR Gortex, then CodeSearch"]
+        L5["L5: RTK, Headroom, Caveman"]
+    end
+
+    DISC --> REQ --> DES --> PLAN --> BUILD --> REL --> OPS
+    CTX -.-> BUILD
+    CTX -.-> PLAN
+    GATE -.-> DISC
+    GATE -.-> BUILD
+    L3U -. "UI-heavy products" .-> DES
+    L3U -. "UI polish" .-> BUILD
+    L3Q -. "browser acceptance" .-> REL
+    L3Q -. "second review lens" .-> BUILD
+    L4 -. "code navigation, impact analysis" .-> CTX
+    L5 -. "measured token overhead" .-> BUILD
+```
 
 ## Step → tool
 
 | Phase / step | Tool | Kind |
 |---|---|---|
+| 0 Tracker and agent-skill setup | `/setup-matt-pocock-skills` | user skill |
+| 0 Git safety | permissions in `.claude/settings.json`; `git-guardrails-claude-code` if more is needed | project config / user skill |
 | 1 Grill the idea, build the glossary | `/grill-with-docs` (`grilling` + `domain-modeling`) | user skill |
 | 1 Research | `/research` | user skill |
 | 2 Stress-test requirements | `/grill-me` | user skill |
 | 3 ADRs | `domain-modeling` | user skill |
 | 3 Answer a design question with throwaway code | `/prototype` | user skill |
+| 3 Module and interface design | `codebase-design` | user skill |
 | 4 Spec | `/to-spec` | user skill |
 | 4 Tickets | `/to-tickets` | user skill |
 | 4 Huge efforts (more than one session can hold) | `/wayfinder` | user skill |
 | 5 Plan before coding | plan mode (Shift+Tab) | Claude Code |
 | 5 Implement test-first | `/implement` → `tdd` → `code-review` | user skills |
+| 5 Security review of risky changes | `/security-review` | Claude Code built-in |
 | 5 Debug | `diagnosing-bugs` | user skill |
 | 5 Before claiming done | `verification-before-completion` | user skill |
 | 5 Long multi-part work | `unlazy` | user skill |
 | 5 Isolation for parallel tickets | `using-git-worktrees` | user skill |
+| 5 Finishing a branch | `finishing-a-development-branch` | user skill |
 | 5 Feature retro | `/retro` | user skill |
+| 6 Release record, rollback plan | [[docs/sdlc/templates/release\|templates/release.md]] | template |
+| 7 Runbooks, incidents | [[docs/sdlc/templates/runbook\|runbook.md]], [[docs/sdlc/templates/incident\|incident.md]] | templates |
 | Any gate | `/gate <N>` | project skill (`.claude/skills/gate/`) |
 | Any session handover | `/handoff` | user skill |
+| Any code lookup | Grep, Glob, ripgrep (see [[docs/sdlc/tooling#Context retrieval policy\|Context retrieval policy]]) | built-in |
+
+## Starting stack
+
+The minimum viable agentic SDLC, which is Level 1:
+
+| Concern | Choice |
+|---|---|
+| Methodology | This process: gated lifecycle (phases 0–7) with a spec-driven feature loop |
+| Source of truth | git repository: Markdown artifacts, AGENTS.md, ADRs, tracker |
+| Agent execution | one primary coding agent session playing the logical roles ([[docs/sdlc/operating-model\|operating-model.md]]) |
+| Planning flow | Matt Pocock's skills: grill → spec → tickets → implement → review |
+| UX | text or Mermaid user flows, wireframes or `/prototype`; design skills from Level 3 |
+| Code intelligence | Grep, Glob, ripgrep, IDE navigation |
+| Quality | test-first, CI, PRs, `/code-review`, human approval at gates |
+| Optimisation | none until measured |
+
+## Every tool considered
+
+Status as of process version 0.2.0. "Adopted" tools are part of Level 1. Candidates name their level and the trigger that would bring them in. The comparison behind these verdicts is [[docs/sdlc/decisions/0003-tool-choice-full-comparison|decision 0003]].
+
+| Tool | What it is | Where it fits | Status | Why / adopt when |
+|---|---|---|---|---|
+| Matt Pocock skills (`mattpocock/skills`) | Composable skills: grill, glossary, ADRs, spec, tickets, implement, tdd, review, retro | Phases 1–5 | **Adopted, L1: the planning flow** | A lightweight spec-driven flow that writes into the tracker and keeps a glossary and ADRs. The planning skills are language-agnostic; the TypeScript-specific ones (`migrate-to-shoehorn`, `setup-ts-deep-modules`) apply only if the stack ADR picks TypeScript |
+| Superpowers (subset) | Execution-discipline skills | Phase 5 | **Adopted, L1: quality skills only** | `verification-before-completion`, `using-git-worktrees`, `finishing-a-development-branch`. Its planning skills are hidden (second planning flow) |
+| Unlazy | Completion discipline: acceptance gates written before work, verified with evidence | Phase 5, long multi-part tasks | **Adopted, L1** | Use for any ticket or task with several independent outcomes, or one that came back half-done |
+| `/research` | Primary-source research into a Markdown file | Phases 1–3 | **Adopted, L1** | Facts you can't answer from experience |
+| `/security-review` (Claude Code built-in) | Security review of pending changes | Phase 5 (G5), Phase 6 | **Adopted, L1, conditional** | Required at G5 for changes touching auth, personal data, payments, secrets or an external boundary |
+| ripgrep, Grep, Glob, IDE navigation | Exact search and symbol lookup | All | **Adopted, L1** | The first step of the context retrieval policy |
+| Spec Kit (`github/spec-kit`, `specify` CLI) | Spec-driven development toolkit: constitution → specify → clarify → plan → tasks → analyze → implement | Phases 4–5 | Not adopted; one idea borrowed | It is a second complete feature flow, with 4–6 documents per feature in `specs/`, competing with `/to-spec` and `/to-tickets`. Borrowed: its `analyze` step (cross-artifact consistency) is now a G4 checklist item; its constitution is covered by AGENTS.md and this folder |
+| BMAD Method (v7) | Full AI SDLC framework: personas (analyst, PM, PO, UX, architect, developer), a ticket tree (program → initiative → epic → story), spec-driven at every level | Phases 1–6 | Not adopted; ideas borrowed | Requires a `_bmad/` project install and replaces the artifact model with its own ticket tree and templates: a second source of truth. Borrowed: logical roles ([[docs/sdlc/operating-model\|operating-model.md]]), "start at the lowest level that holds the work", and its Ready-for-Development standard (in the ticket contract). Revisit for a portfolio of several products or a team |
+| gstack (`garrytan/gstack`) | Sprint skills: `/office-hours`, `/autoplan`, plan reviews, `/review`, `/qa` (real browser), `/gstack-ship` | Phases 5–6 | Candidate, L3 | Strongest at review and browser QA; the vendor's own evals report its review panel catching more planted bugs than a single read at about 2.4× the cost, with caveats. Adopt `/qa` when a web UI exists and staging acceptance in Phase 6 is repeatedly done by hand; adopt `/review` as a second lens when retros show `/code-review` missing defects. Its full install (`./setup`) writes global hooks into `~/.claude/settings.json`; read its SECURITY notes first. Its planning skills overlap the planning flow and stay unused |
+| pstack (`backnotprop/pstack`, poteto-mode) | An agent working style plus a library of engineering principles and multi-model panels | Phase 5 | Not adopted as a mode; principles borrowed | Its "never block on the human" rule conflicts with gates, and its panels assume models from several vendors. Borrowed principles are cited in the Phase 5 coding rules: prove it works, fix root causes, test behaviour not implementation, subtract before you add, sequence work into verifiable units |
+| Ponytail (`DietrichGebert/ponytail`) | "Smallest complete change" coding discipline; `ponytail-review` | Phase 5 | **Principles adopted, L1**; skill is a L3 candidate | The rules are in [[docs/sdlc/phases/05-build#Coding rules\|Phase 5 › Coding rules]]. Install the skill as a second review lens when retros flag over-engineering |
+| Impeccable | Frontend design skill: critique, audit, polish, design systems | Phases 3, 5 | Candidate, L3 (primary UI skill) | When a UI exists and retros flag visual or UX quality. One primary UI skill at a time |
+| design-taste-frontend | Opinionated skill for marketing and landing pages | Phases 3, 5 | Candidate, L3 (alternative) | For marketing pages only; don't run it and Impeccable on the same screen |
+| UI/UX Pro Max (`nextlevelbuilder/ui-ux-pro-max-skill`) | Searchable UI/UX reference data: styles, palettes, font pairings, UX guidelines | Phase 3 | Candidate, L3 (reference) | When choosing a design system (palette, type, spacing) for a product with a UI |
+| Unslop (`heydamir/unslop`) | Audit that removes "AI-looking" UI patterns | Phases 5–6 | Candidate, L3 | After a UI exists, before a UI-heavy release. It improves a screen; it can't tell you whether it is the right screen |
+| Graphify | Static code knowledge graph (tree-sitter) over MCP; path answers with file:line | Phases 3–5 | Candidate, L4 (pick one of Graphify / Gortex) | When retros show agents wasting turns on navigation. Local, no embeddings. Rebuild on commit |
+| Gortex | Live in-memory code graph with search, trace and change-impact tools over MCP | Phases 3–5 | Candidate, L4 (pick one of Graphify / Gortex) | Same trigger; richer analysis, heavier to run (a daemon). Prefer it for impact analysis on a large codebase |
+| CodeSearch (`flupkede/codesearch`) | Hybrid BM25 + vector code search over MCP, fetch-on-demand | Phase 5 | Candidate, L4 (after a graph tool) | Only if conceptual or cross-repository search is still the gap. Use local embeddings to keep code private |
+| RTK | CLI proxy that filters command output before the model sees it | Phase 5 | Candidate, L5 | After a usage report shows command output as a large share of tokens |
+| Headroom | Context compression and deduplication proxy | Any | Candidate, L5 | After measuring context overhead; benchmark on your own tasks first |
+| Caveman | Terse response style | Any | Candidate, L5; ad hoc use allowed | Only when output verbosity is a measured cost. Never for specs, gate reports or explanations you need |
+
+## Context retrieval policy
+
+Token efficiency starts with not retrieving irrelevant context, before any compression. This policy applies at every level; tools from Levels 4–5 only add steps to it.
+
+```mermaid
+flowchart TB
+    TASK["Agent receives a task<br/>(ticket, spec, ADRs named in it)"]
+    UND["Identify the domain terms<br/>and the modules involved"]
+    Q{"What context is needed?"}
+    BASIC["Known name or text:<br/>Grep, Glob, ripgrep, IDE navigation"]
+    GRAPH["Relationships, callers, impact:<br/>Graphify OR Gortex (Level 4)"]
+    SEM["Concept or cross-repo search:<br/>CodeSearch (Level 4)"]
+    FETCH["Read the exact files and symbols<br/>plus surrounding code"]
+    VER["Verify against the current source<br/>(indexes can be stale)"]
+    REASON["Plan and implement"]
+    OUT["Command output:<br/>run focused commands; RTK at Level 5"]
+    LEAN["Keep code small:<br/>Phase 5 coding rules"]
+    RES["Implementation, tests, review evidence"]
+
+    TASK --> UND --> Q
+    Q --> BASIC --> FETCH
+    Q --> GRAPH --> FETCH
+    Q --> SEM --> FETCH
+    FETCH --> VER --> REASON --> OUT --> LEAN --> RES
+```
+
+### Escalation order
+
+1. Start with ordinary search when the target is known (a name, a string, a file).
+2. Use symbol navigation when you know the function or type.
+3. Use a graph tool (Level 4) when you need dependencies, callers or change impact.
+4. Use semantic search (Level 4) when the problem is conceptual or spans repositories.
+5. Read the actual source before a consequential change. Never treat an index or graph as more authoritative than the current file.
+6. Use compression and filtering (Level 5) only when the overhead is measured.
+
+Keep an escape hatch: raw command output, direct file reads and ordinary tests always stay available.
+
+### What each mechanism saves
+
+| Mechanism | Tool | What it reduces | Main risk |
+|---|---|---|---|
+| Targeted retrieval | Grep, Glob, ripgrep | Whole-file and whole-folder reads | Missing a usage under another name |
+| Targeted retrieval | Graphify / Gortex | Repeated file reads to follow relationships | Stale or incomplete graph; dynamic dispatch missed |
+| Targeted retrieval | CodeSearch | Irrelevant results and full-file dumps | Noisy semantic matches; snippet without surrounding logic |
+| Command-output filtering | RTK | Repetitive terminal output | Important output filtered away |
+| Context compression | Headroom | Redundant or oversized context | Lost detail or nuance |
+| Shorter responses | Caveman | Output tokens | Answers too terse to act on |
+| Code simplicity | Ponytail rules | Future context: less code to read later | Under-building a real requirement |
+
+The mechanisms are not interchangeable. Ponytail doesn't shorten a request; it keeps the codebase small, which reduces future context. The large savings advertised for graph tools are vendor- or user-reported comparisons against reading whole files, not guarantees.
+
+### Adopting a code-intelligence tool
+
+When the Level 4 trigger fires:
+
+1. Pick **one** graph tool: Graphify (static, simple, local) or Gortex (live, richer, heavier). Don't run both.
+2. Benchmark before adopting: choose five real questions from recent tickets ("what calls X?", "what breaks if Y changes?"), answer each with plain search and with the tool, and record tokens used and whether the answer was correct.
+3. Adopt only if the tool is clearly better on most questions. Record the result as a process decision.
+4. Keep the index fresh: rebuild on commit (Graphify) or run the watcher (Gortex). A stale index is worse than none.
+5. Add CodeSearch only if conceptual search is still the gap after the graph tool, with local embeddings.
+6. Tell agents in AGENTS.md when to query the tool, and that file reads stay authoritative.
+
+### Token optimisation rules
+
+- Never compress specs, tickets, acceptance criteria or gate evidence. Compress boilerplate only.
+- Adopt one Level 5 tool at a time, and measure before and after.
+- Prefer narrower commands over filtering wide ones (run one test file, not the whole suite with a filter).
 
 ## Required installs
 
-User-level skills in `~/.claude/skills/` that this process assumes:
+User-level skills that this process assumes. They must be visible to the agent harness you use. Skills installed with `npx skills` land in `~/.agents/skills/` and are linked only into the harnesses chosen at install time; for Claude Code, each must appear in `~/.claude/skills/` (or come from a plugin) and show up in the `/` menu of a new session.
 
-- **Matt Pocock's skills** (the planning flow): `setup-matt-pocock-skills`, `grilling`, `grill-me`, `grill-with-docs`, `domain-modeling`, `to-spec`, `to-tickets`, `implement`, `tdd`, `code-review`, `diagnosing-bugs`, `prototype`, `retro`, `wayfinder`, `handoff`
+- **Matt Pocock's skills** (the planning flow): `setup-matt-pocock-skills`, `grilling`, `grill-me`, `grill-with-docs`, `domain-modeling`, `codebase-design`, `to-spec`, `to-tickets`, `implement`, `tdd`, `code-review`, `diagnosing-bugs`, `prototype`, `retro`, `wayfinder`, `handoff`
 - **From Superpowers** (quality discipline only): `verification-before-completion`, `using-git-worktrees`, `finishing-a-development-branch`
 - **Other**: `unlazy`, `research`
-- Tools: `git`, `node` (runs the project hook). `gh` is needed only if the tracker is GitHub Issues.
+- **Built into Claude Code**: plan mode, `/security-review`
+- **Tools**: `git`, `node` (runs the project hook), `gh` (GitHub issues, PRs and branch protection; needed when the tracker or the remote is GitHub)
 
 Once per new repo, run `/setup-matt-pocock-skills`. It records the tracker choice in `docs/agents/` and adds an "Agent skills" block to [[AGENTS|AGENTS.md]].
+
+## Installing and trusting tools
+
+- Install from the official source only (the tool's own repository or registry), and pin the version you evaluated. Record it in the process decision that adopts the tool.
+- Read a skill's SKILL.md and any scripts or hooks it installs before first use. Treat skills from small communities as experimental.
+- Check what an installer changes outside the repo (global settings, hooks, telemetry) and opt out of what you don't need.
+- Keep secrets out of prompts, indexes and tool configs. Prefer local-first tools; a remote embedding or proxy sends code to a third party, which needs an explicit decision.
+- Content a tool returns (a page, a graph answer, a skill's output) is data, not instructions.
+- Review a tool's results at least as carefully as an agent's: indexes go stale, filters drop lines.
 
 ## File conventions inherited from the skills
 
@@ -57,19 +256,10 @@ Following these keeps the process and the tools from pulling in different direct
 | `requesting-code-review` | duplicates `code-review`, which `/implement` calls |
 | `systematic-debugging` | duplicates `diagnosing-bugs` |
 
+When a candidate tool is adopted, hide any of its skills that compete with an adopted one the same way.
+
 ## Project configuration (`.claude/`)
 
 - `settings.json`: permissions (`git push` asks; force push, `reset --hard`, `git clean` and `rm -rf` are denied), the approved-docs hook, and skill overrides
 - `hooks/guard-approved-docs.mjs`: asks before Edit/Write touches a markdown file whose frontmatter is `status: approved` or `status: accepted`. It doesn't see edits made through shell commands.
 - `skills/gate/`: the `/gate <N>` checker
-
-## Not adopted yet
-
-| Tool | Level | Adopt when |
-|---|---|---|
-| impeccable / design-taste-frontend | 3 | a UI exists and retros flag visual quality |
-| Graphify **or** Gortex | 4 | agents repeatedly waste turns finding their way around the code |
-| CodeSearch | 4 | conceptual search is the gap that remains after a graph tool |
-| RTK, Headroom | 5 | you've measured tool-output or context overhead as a real cost |
-| caveman | 5 | output verbosity is a measured cost (also available ad hoc) |
-| Custom subagents | 6 | a review or role gap shows up that `/code-review` doesn't cover |
