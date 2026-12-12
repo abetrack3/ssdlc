@@ -2,6 +2,15 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.5.0: 2026-12-12
+
+The process gets one source, shared into each project instead of copied. Decision [[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]] (proposed) compares copying, a parent workspace folder, a git submodule, a git subtree and a plugin, and chooses the subtree.
+
+- **[[docs/sdlc/phases/00-setup|Phase 0]]:** step 1 adds `docs/sdlc/` with `git subtree add` from the `sdlc` repository and copies `.claude/`, `.github/` and `AGENTS.md` from its `seed/` folder. Step 4 now only creates the remote, since step 1 runs `git init`. The entry criteria add `git subtree` and a default of one repository per product. The checklist and failure modes changed to match.
+- **[[docs/sdlc/README|README]]:** new section [[docs/sdlc/README#Sharing changes between projects|Sharing changes between projects]], covering how to push an improvement back, how to pull an update between features, and why a project never adapts this folder.
+- Nothing moves until a second project starts. Then `sdlc` is created from this folder's history, and the first project switches to a subtree (0004 › Consequences).
+- The README `version:` was still 0.4.1 after the 0.4.2 change. Corrected in this release.
+
 ## 0.4.2: 2026-12-12
 
 - **Seed is now product-free.** `AGENTS.md` names no product and is copied unchanged; `README.md` holds the product name and is written fresh per project. [[docs/sdlc/phases/00-setup|Phase 0]] step 1 updated to match. Wording only.

@@ -1,11 +1,11 @@
 ---
-version: 0.4.1
+version: 0.5.0
 maturity: draft
 ---
 
 # The process
 
-How software gets built here, by one developer working with AI agents. You are the product owner, the architect of record and the final approver; agents do most of the analysis, drafting, implementation and checking. This folder is **project-agnostic**. To start a new product, copy it along with `.claude/`, `.github/` and [[AGENTS|AGENTS.md]], then follow [[docs/sdlc/phases/00-setup|Phase 0: Setup]]. The product's own material lives outside this folder, mapped in the project's [[docs/README|docs/README.md]].
+How software gets built here, by one developer working with AI agents. You are the product owner, the architect of record and the final approver; agents do most of the analysis, drafting, implementation and checking. This folder is **project-agnostic**. It has one source repository and reaches each project as a git subtree, so every project runs a known version and improvements flow back ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]]). To start a new product, follow [[docs/sdlc/phases/00-setup|Phase 0: Setup]]. The product's own material lives outside this folder, mapped in the project's [[docs/README|docs/README.md]].
 
 Everything a new project needs to run the lifecycle is in this folder. If an instruction is missing here, that is a process defect: record it and fix the doc (see [[docs/sdlc/README#Improving the process|Improving the process]]).
 
@@ -240,6 +240,14 @@ You are running two projects at once: **A**, the product, and **B**, the process
 3. A lesson that changes a phase, gate or tool choice also gets a record in `decisions/` using [[docs/sdlc/templates/process-decision|templates/process-decision.md]].
 4. Update the `maturity:` of each phase doc you used.
 5. Process changes are proposed by agents and approved by you ([[docs/sdlc/decision-rights|decision-rights.md]]).
+
+### Sharing changes between projects
+
+Each project holds this folder as a git subtree of the `sdlc` repository ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]]). The remote is named `sdlc` in every project.
+
+- **Send an improvement back.** Commit the change to `docs/sdlc/` on its own, with no product files in the same commit. Then run `git subtree push --prefix docs/sdlc sdlc process/<short-name>` and merge that branch in the `sdlc` repository. If the push fails, copy the changed files into a clone of `sdlc` and commit them there.
+- **Take an update.** Between features, never in the middle of a gate, read the CHANGELOG entries since this project's `version:`, then run `git subtree pull --prefix docs/sdlc sdlc main --squash`. If an entry says a file in `seed/` changed, copy it to the project's `.claude/`, `.github/` or `AGENTS.md`.
+- **Never adapt this folder to one product.** Product material lives outside it ([[docs/sdlc/decisions/0001-two-layer-docs|0001]]).
 
 ## Contents
 

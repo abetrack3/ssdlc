@@ -14,25 +14,25 @@ Every later phase assumes these pieces exist. A missing tracker means `/to-spec`
 
 ## Entry criteria
 
-- An empty or new repository folder, and a decision to build a product in it.
-- This process folder (`docs/sdlc/`) available to copy, from a previous project or its source repository.
+- An empty or new repository folder, and a decision to build a product in it. By default one repository holds the whole product: all its apps and its product docs. Splitting a product across repositories is decided at G3, in an ADR.
+- The URL of the process's source repository (`sdlc`), and `git subtree` available (`git subtree -h` prints its usage; Git for Windows includes it). Before a second project exists, the source is the first product's repository: see [[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]] for how it gets its own repository.
 
 ## Roles
 
 | Role | Does |
 |---|---|
 | You | Decide tracker and hosting; install user-level skills and tools; create the remote and branch protection |
-| Release engineer (agent) | Copies the seed, writes config, runs the verification checks, reports what is missing |
+| Release engineer (agent) | Adds the process, copies the rest of the seed, writes config, runs the verification checks, reports what is missing |
 
 ## Steps
 
 ```mermaid
 flowchart TB
-    S1["1. Copy the seed:<br/>docs/sdlc, .claude, .github, AGENTS.md"]
+    S1["1. Add the process (git subtree),<br/>copy .claude, .github, AGENTS.md"]
     S2["2. Install user-level tools and skills"]
     S3{"3. Skills visible and<br/>from the right source?"}
     S3F["Fix links or reinstall;<br/>resolve name collisions"]
-    S4["4. git init, first commit, remote"]
+    S4["4. Remote and first push"]
     S5["5. Branch protection on main"]
     S6["6. /setup-matt-pocock-skills:<br/>tracker and labels"]
     S7["7. Fill AGENTS.md for this product"]
@@ -43,15 +43,30 @@ flowchart TB
     S3 -->|"Yes"| S4 --> S5 --> S6 --> S7 --> S8 --> S9
 ```
 
-### 1. Copy the seed
+### 1. Add the process and the seed
 
-Copy into the new repository:
+The process has one source, the `sdlc` repository. Each project holds the process as a git subtree of that repository, not as a copy. The files are ordinary files, so any clone has them, but git remembers where they came from, so updates come in and improvements go back with one command ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]]).
 
-- `docs/sdlc/` (this process), unchanged except for its CHANGELOG, which continues from the version you copied.
-- `.claude/settings.json`, `.claude/hooks/guard-approved-docs.mjs`, `.claude/skills/gate/`.
-- `.github/PULL_REQUEST_TEMPLATE.md`.
-- `AGENTS.md`, unchanged: it names no product. It points to `README.md` for the product and holds "Commands" as "none yet" until Gate 3.
-- `README.md` is not copied. Write a new one for the product: title, one-line description (filled in Discovery), the "Where to start" links and a status line.
+```sh
+git init
+git commit --allow-empty -m "Start repository"
+git remote add sdlc <URL of the sdlc repository>
+git subtree add --prefix docs/sdlc sdlc main --squash
+```
+
+`git subtree add` needs an existing commit, hence the empty one. Pick a tag or commit instead of `main` to start from an older version on purpose. The version the project runs is the `version:` in `docs/sdlc/README.md`.
+
+Then copy from `docs/sdlc/seed/` to the repository root, restoring the leading dots (they are dropped in the seed so that Claude Code doesn't load a second `.claude/`):
+
+- `seed/claude/` → `.claude/` (`settings.json`, `hooks/guard-approved-docs.mjs`, `skills/gate/`).
+- `seed/github/` → `.github/` (`PULL_REQUEST_TEMPLATE.md`).
+- `seed/AGENTS.md` → `AGENTS.md`, unchanged: it names no product. It points to `README.md` for the product and holds "Commands" as "none yet" until Gate 3.
+
+If the `sdlc` repository doesn't exist yet, this is the second project: create `sdlc` from the first project's history first, as [[docs/sdlc/decisions/0004-one-process-source-many-projects#Consequences|0004 › Consequences]] describes.
+
+Then create the product's own files:
+
+- `README.md`, written new for the product rather than copied: title, one-line description (filled in Discovery), the "Where to start" links and a status line.
 - `.gitignore` (secrets, dependencies, OS noise; stack entries come after the stack ADR).
 - Create `docs/README.md` (the artifact map) and empty `docs/product/` and `docs/retros/` folders.
 
@@ -71,7 +86,9 @@ Skills are the process's moving parts, so check them, don't assume:
 
 ### 4. Version control and remote
 
-`git init`, commit the seed as the first commit on `main`, create the remote (private by default) and push. Work from here on happens on branches.
+Commit the copied seed and product files on `main`, create the remote (private by default) and push. Work from here on happens on branches.
+
+Never edit `docs/sdlc/` to fit this product. To improve the process, or take a newer version of it, follow [[docs/sdlc/README#Sharing changes between projects|README › Sharing changes between projects]].
 
 ### 5. Branch protection
 
@@ -130,7 +147,8 @@ Keep it short: pointers to docs, not copies of them. The PRD describes what the 
 
 | Artifact | Path |
 |---|---|
-| Process seed | `docs/sdlc/`, `.claude/`, `.github/PULL_REQUEST_TEMPLATE.md` |
+| Process (subtree of `sdlc`) | `docs/sdlc/` |
+| Copied seed | `.claude/`, `.github/PULL_REQUEST_TEMPLATE.md` |
 | Agent instructions | [[AGENTS\|AGENTS.md]] |
 | Artifact map | [[docs/README\|docs/README.md]] |
 | Tracker config | `docs/agents/` (from `/setup-matt-pocock-skills`) |
@@ -140,7 +158,7 @@ Keep it short: pointers to docs, not copies of them. The PRD describes what the 
 
 The setup checklist is complete:
 
-- [ ] Seed copied, first commit on `main`, remote created
+- [ ] `docs/sdlc/` added as a subtree of `sdlc` (`git log -1 --grep git-subtree-dir` finds the add commit), rest of the seed copied, remote created
 - [ ] Every required skill is visible in a new session and comes from the expected source
 - [ ] If the host is GitHub: the GitHub MCP server connects in a new session (`/mcp` lists it as connected); and if the tracker is GitHub Issues, `gh` is authenticated
 - [ ] Branch protection is on for `main`
@@ -159,6 +177,8 @@ No numbered gate: the setup checklist above is the exit. Phase 1 starts only whe
 | A skill is installed but not visible | `/` menu lacks it; a step "can't find" the skill | Step 3 visibility check after every install |
 | A skill was silently replaced | A step behaves differently (for example `/implement` stops writing tests first) | Step 3 source check after every install |
 | Product artifacts copied from the last project | Old glossary terms or ADRs appear in the new product | Copy only the seed listed in step 1 |
+| Process copied instead of added as a subtree | `subtree pull` fails with "was never added"; projects' `docs/sdlc/` drift apart | Step 1 uses `git subtree add`; check the add commit is in the log |
+| Process edited for one product | A `subtree pull` conflicts, or a process doc mentions the product | Product material lives outside `docs/sdlc/`; process edits are lessons for every project |
 | No branch protection | A direct push to `main` skips G5 | Branch protection before the first feature |
 | Tools installed ahead of their level | Several tools for one job, unclear which one a step uses | Install Level 1 only |
 
