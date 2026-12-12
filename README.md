@@ -1,5 +1,5 @@
 ---
-version: 0.5.3
+version: 0.6.0
 maturity: draft
 ---
 
@@ -261,4 +261,5 @@ Both `main` branches are protected, so every change arrives through a pull reque
 - [[docs/sdlc/tooling|tooling.md]]: which tool at which step, every tool considered, context retrieval policy, installs
 - `templates/`: starting points for the hand-written artifacts
 - `decisions/`: why the process is the way it is
+- `seed/`: the files Phase 0 copies to a project's root, stored without their leading dots (`claude/` → `.claude/`, `github/` → `.github/`, plus `AGENTS.md`)
 - [[docs/sdlc/CHANGELOG|CHANGELOG.md]]: process versions

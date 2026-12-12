@@ -48,13 +48,13 @@ flowchart TB
 The process has one source, the `sdlc` repository. Each project holds the process as a git subtree of that repository, not as a copy. The files are ordinary files, so any clone has them, but git remembers where they came from, so updates come in and improvements go back with one command ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]]).
 
 ```sh
-git init
+git init --object-format=sha256 -b main
 git commit --allow-empty -m "Start repository"
 git remote add sdlc <URL of the sdlc repository>
 git subtree add --prefix docs/sdlc sdlc main --squash
 ```
 
-`git subtree add` needs an existing commit, hence the empty one. Pick a tag or commit instead of `main` to start from an older version on purpose. The version the project runs is the `version:` in `docs/sdlc/README.md`.
+`git subtree add` needs an existing commit, hence the empty one. The `sdlc` repository uses SHA-256 object IDs, and git can't move commits between SHA-1 and SHA-256 repositories, so the project starts as SHA-256 too. Pick a tag or commit instead of `main` to start from an older version on purpose. The version the project runs is the `version:` in `docs/sdlc/README.md`.
 
 Then copy from `docs/sdlc/seed/` to the repository root, restoring the leading dots (they are dropped in the seed so that Claude Code doesn't load a second `.claude/`):
 
@@ -86,7 +86,7 @@ Skills are the process's moving parts, so check them, don't assume:
 
 ### 4. Version control and remote
 
-Commit the copied seed and product files on `main`, create the remote (private by default) and push. Work from here on happens on branches.
+Commit the copied seed and product files on `main`, create the remote (private by default, empty, and with SHA-256 object IDs to match the local repository) and push. Work from here on happens on branches.
 
 Never edit `docs/sdlc/` to fit this product. To improve the process, or take a newer version of it, follow [[docs/sdlc/README#Sharing changes between projects|README › Sharing changes between projects]].
 

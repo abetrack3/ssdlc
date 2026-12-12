@@ -2,6 +2,13 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.6.0: 2026-12-12
+
+The process has its own repository, created from the first project's history ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]] › Consequences, step 1). Projects now add it with `git subtree add` instead of copying it.
+
+- **New `seed/` folder:** `seed/claude/` (`settings.json`, `hooks/guard-approved-docs.mjs`, `skills/gate/`), `seed/github/PULL_REQUEST_TEMPLATE.md` and `seed/AGENTS.md`. [[docs/sdlc/phases/00-setup|Phase 0]] step 1 copies them to the project root, restoring the leading dots. They match the files the first project already has, so it needs no copy.
+- **The repository uses SHA-256 object IDs.** A project must use the same format to `subtree add`, `pull` or `push`. [[docs/sdlc/phases/00-setup|Phase 0]] step 1 now runs `git init --object-format=sha256 -b main`, and step 4 creates the remote as SHA-256.
+
 ## 0.5.3: 2026-12-12
 
 The first project's switch to a subtree is fixed. Decision [[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]] is amended and back in review.
