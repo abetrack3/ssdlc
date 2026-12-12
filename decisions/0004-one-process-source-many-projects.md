@@ -1,6 +1,6 @@
 ---
 date: 2026-12-12
-status: review
+status: accepted
 ---
 
 # 0004: One source for the process, shared into each project with git subtree
