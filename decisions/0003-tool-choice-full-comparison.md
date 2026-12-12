@@ -1,6 +1,6 @@
 ---
 date: 2026-12-06
-status: proposed
+status: accepted
 ---
 
 # 0003: Keep the planning flow, re-argued against the installed alternatives
