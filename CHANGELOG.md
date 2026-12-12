@@ -2,6 +2,10 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.6.1: 2026-12-12
+
+- Decision [[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]] accepted again, with the 0.5.3 fix to the first project's switch. No step, gate or tool changes. This is the first change sent from a project with `git subtree push`.
+
 ## 0.6.0: 2026-12-12
 
 The process has its own repository, created from the first project's history ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]] › Consequences, step 1). Projects now add it with `git subtree add` instead of copying it.
