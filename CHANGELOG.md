@@ -2,6 +2,14 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.3.0: 2026-12-12
+
+Memory and knowledge tools added to the tool list, after an audit of the installed skill packs found gbrain installed but absent from [[docs/sdlc/tooling|tooling.md]], which claims to list every tool considered.
+
+- **Tooling, every tool considered:** gbrain (not adopted: built for many writers and a long history, and its "brain first" rule, MCP writes and transcript archive would create a second source of truth); qmd and Basic Memory (Level 4 candidates, pick one, for docs search when grep and wikilinks miss decisions or lessons); karpathy-llm-wiki (Level 3 candidate for heavy Discovery research). The tool map and the Level 4 box gain docs search.
+- **Tooling, new section [[docs/sdlc/tooling#Memory and knowledge tools|Memory and knowledge tools]]:** docs are canonical, indexes are derived and read-only, answers cite a path, and agent memory holds only what can't live in an artifact.
+- No step, gate or adopted tool changes.
+
 ## 0.2.0: 2026-12-06
 
 Rewritten so that a fresh project holding only `docs/sdlc/` has complete instructions for every phase. Driven by a review of the full source conversation ("Agentic SDLC Planning", including its eight diagrams) and both research reports, which 0.1.0 had used only in part.

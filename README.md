@@ -1,5 +1,5 @@
 ---
-version: 0.2.0
+version: 0.3.0
 maturity: draft
 ---
 
@@ -167,7 +167,7 @@ flowchart TB
     L1["LEVEL 1 CORE DISCIPLINE<br/>git, tracker, PRs, CI, AGENTS.md,<br/>brief, PRD, lightweight SRS, ADRs, tests, gates"]
     L2["LEVEL 2 STRUCTURED AGENT WORKFLOW<br/>stricter gate automation, more hooks,<br/>traceability checks"]
     L3["LEVEL 3 SPECIALIST SKILLS<br/>UI/UX skills, language skills,<br/>browser QA, deeper review"]
-    L4["LEVEL 4 CODE INTELLIGENCE<br/>Graphify OR Gortex,<br/>then CodeSearch if still needed"]
+    L4["LEVEL 4 CODE INTELLIGENCE<br/>Graphify OR Gortex,<br/>then CodeSearch if still needed;<br/>qmd OR Basic Memory for docs"]
     L5["LEVEL 5 TOKEN OPTIMISATION<br/>RTK, Headroom, terse output<br/>after measuring overhead"]
     L6["LEVEL 6 AUTOMATION<br/>specialist subagents, automated review,<br/>controlled deploys"]
     L1 --> L2 --> L3 --> L4 --> L5 --> L6

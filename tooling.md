@@ -60,6 +60,7 @@ flowchart TB
         L3U["L3: Impeccable, UI/UX Pro Max, Unslop"]
         L3Q["L3: gstack /qa and /review, Ponytail review"]
         L4["L4: Graphify OR Gortex, then CodeSearch"]
+        L4K["L4: qmd OR Basic Memory (docs search)"]
         L5["L5: RTK, Headroom, Caveman"]
     end
 
@@ -73,6 +74,7 @@ flowchart TB
     L3Q -. "browser acceptance" .-> REL
     L3Q -. "second review lens" .-> BUILD
     L4 -. "code navigation, impact analysis" .-> CTX
+    L4K -. "decisions and lessons grep misses" .-> CTX
     L5 -. "measured token overhead" .-> BUILD
 ```
 
@@ -123,7 +125,7 @@ The minimum viable agentic SDLC, which is Level 1:
 
 ## Every tool considered
 
-Status as of process version 0.2.0. "Adopted" tools are part of Level 1. Candidates name their level and the trigger that would bring them in. The comparison behind these verdicts is [[docs/sdlc/decisions/0003-tool-choice-full-comparison|decision 0003]].
+Status as of process version 0.3.0. "Adopted" tools are part of Level 1. Candidates name their level and the trigger that would bring them in. The comparison behind these verdicts is [[docs/sdlc/decisions/0003-tool-choice-full-comparison|decision 0003]].
 
 | Tool | What it is | Where it fits | Status | Why / adopt when |
 |---|---|---|---|---|
@@ -148,6 +150,10 @@ Status as of process version 0.2.0. "Adopted" tools are part of Level 1. Candida
 | RTK | CLI proxy that filters command output before the model sees it | Phase 5 | Candidate, L5 | After a usage report shows command output as a large share of tokens |
 | Headroom | Context compression and deduplication proxy | Any | Candidate, L5 | After measuring context overhead; benchmark on your own tasks first |
 | Caveman | Terse response style | Any | Candidate, L5; ad hoc use allowed | Only when output verbosity is a measured cost. Never for specs, gate reports or explanations you need |
+| gbrain (`garrytan/gbrain`) | Personal knowledge "brain": Markdown with typed wikilinks, indexed in PGLite or Postgres + pgvector, served over MCP and a CLI, with about 76 skills | All | Not adopted | Built for many writers, many harnesses and a long history. Its own README says to skip it for a single user whose notes fit in one prompt. Its "query the brain before reading files" rule, its MCP writes (which the approved-docs hook doesn't see) and its default transcript archive would create a second source of truth next to locked artifacts. Revisit only for cross-project memory, outside any repo, holding pointers and lessons but never decisions |
+| qmd (`tobi/qmd`) | Local search over Markdown: BM25 + vectors + LLM rerank, CLI and MCP | All | Candidate, L4 (pick one of qmd / Basic Memory) | When agents repeatedly miss a decision or lesson that exists in the docs, after grep and wikilinks. Read-only over the docs, no keys; downloads local models (about 1 GB) |
+| Basic Memory | MCP server over local Markdown with a wikilink graph and hybrid search | All | Candidate, L4 (pick one of qmd / Basic Memory) | Same trigger, when an MCP that understands wikilinks is wanted. It writes notes, so point it at a separate folder or keep it read-only ([[docs/sdlc/tooling#Memory and knowledge tools\|rules]]) |
+| karpathy-llm-wiki | Skill that compiles raw sources into a Markdown wiki with an index, a log and a grounding check | Phase 1 | Candidate, L3 | When Discovery research outgrows a few `/research` files. Keep `raw/` and `wiki/` in the repo; the brief cites the raw sources, not wiki prose |
 
 ## Context retrieval policy
 
@@ -216,6 +222,15 @@ When the Level 4 trigger fires:
 - Never compress specs, tickets, acceptance criteria or gate evidence. Compress boilerplate only.
 - Adopt one Level 5 tool at a time, and measure before and after.
 - Prefer narrower commands over filtering wide ones (run one test file, not the whole suite with a filter).
+
+## Memory and knowledge tools
+
+Repo artifacts are the record. A memory or knowledge tool (an index, a search engine, a "brain", agent memory) only helps find them. When one is adopted:
+
+- **Docs are canonical.** An index is derived, rebuildable and disposable. Don't commit it, and don't treat it as the record.
+- **Indexes are read-only.** The tool reads `docs/` but never writes into the artifact tree (docs, glossary, tracker files, AGENTS.md). Notes it authors live in a separate folder, or nowhere.
+- **Answers cite a path.** The agent opens the cited file before relying on it, and an approved artifact beats anything retrieved.
+- **Agent memory holds only what can't live in an artifact**: personal preferences and machine quirks. Decisions, terms and lessons go into artifacts and `docs/sdlc/`.
 
 ## Required installs
 
