@@ -179,6 +179,7 @@ No numbered gate: the setup checklist above is the exit. Phase 1 starts only whe
 | A skill was silently replaced | A step behaves differently (for example `/implement` stops writing tests first) | Step 3 source check after every install |
 | Product artifacts copied from the last project | Old glossary terms or ADRs appear in the new product | Copy only the seed listed in step 1 |
 | Process copied instead of added as a subtree | `subtree pull` fails with "was never added"; projects' `docs/sdlc/` drift apart | Step 1 uses `git subtree add`; check the add commit is in the log |
+| Folder removed and re-added as a subtree in a repository that already held it | `subtree push` sends product commits and files to `sdlc` | Strip the folder from the unpushed history instead ([[docs/sdlc/decisions/0004-one-process-source-many-projects#Consequences\|0004 › Consequences]]) |
 | Process edited for one product | A `subtree pull` conflicts, or a process doc mentions the product | Product material lives outside `docs/sdlc/`; process edits are lessons for every project |
 | No branch protection | A direct push to `main` skips G5 | Branch protection before the first feature |
 | Subtree PR squash- or rebase-merged | The next `subtree pull` conflicts across all of `docs/sdlc/`; `subtree push` gives a branch with no history in common with `sdlc`'s `main`; `sdlc` files appear at the repository root | Merge subtree add and pull PRs with a merge commit; don't require linear history on `main` |

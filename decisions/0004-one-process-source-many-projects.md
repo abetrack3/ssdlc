@@ -1,6 +1,6 @@
 ---
 date: 2026-12-12
-status: accepted
+status: review
 ---
 
 # 0004: One source for the process, shared into each project with git subtree
@@ -44,7 +44,9 @@ Phase 0 used to copy `docs/sdlc/` into every new repository. Each copy then chan
 - [[docs/sdlc/phases/00-setup|Phase 0]] step 5 says which merge methods branch protection must allow (Decision 3). Its failure modes gain a squash-merged subtree pull request. The `.claude/settings.json` seed asks before `git subtree push`, as it already does before `git push`.
 - **Until a second project starts, nothing moves.** The process stays in the first product's repository and no `sdlc` repository exists yet. When the second project starts:
   1. Create the `sdlc` repository from this folder's history: `git subtree split --prefix docs/sdlc -b sdlc-export`, then push that branch to the new repository as `main`. Add the `seed/` folder there, holding the rest of the seed. Only then turn on branch protection for `sdlc`'s `main`, with the same rules as a project's `main`.
-  2. In the first product's repository, on a branch, replace the folder with a subtree of the new repository (`git rm -r docs/sdlc`, commit, then `git subtree add --prefix docs/sdlc sdlc main --squash`), so that every project is set up the same way. Merge that pull request with a merge commit.
+  2. Make the first product's repository look as if it never held the folder, then add the folder the way every other project does. Before the repository's first push, rewrite its history to drop `docs/sdlc/`: `git filter-branch --index-filter 'git rm -r -q --cached --ignore-unmatch docs/sdlc' --prune-empty -- main`. The process's history is already in `sdlc` after step 1. Then, on a branch, run `git subtree add --prefix docs/sdlc sdlc main --squash` and merge that pull request with a merge commit.
+
+     Don't `git rm -r docs/sdlc` and then add the subtree back. `git subtree split` keeps the commit that removed the folder as an unsplit parent, because its parent still had the folder. The next `subtree push` then sends the project's whole earlier history to `sdlc`, product files included. A rehearsal against local bare repositories showed this. Rewriting history is safe only before the repository is pushed anywhere. If it has already been pushed, stop and plan again before going further.
 - If `git subtree push` can't produce a branch that shares history with `sdlc` (for example after a subtree pull request was squash-merged by mistake), copy the changed files into a clone of `sdlc`, commit on a `process/<short-name>` branch there and open a pull request. The next `subtree pull` reconciles the project.
 - This record doesn't decide how a product's own repositories are laid out. Phase 0 assumes one repository per product, holding all its apps and its product docs. Splitting a product across repositories is a design decision, recorded in that product's ADR at G3.
 - Revisit this decision if subtree commands cause friction in two retros, or if a second person starts contributing to the process.

@@ -2,6 +2,13 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.5.3: 2026-12-12
+
+The first project's switch to a subtree is fixed. Decision [[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]] is amended and back in review.
+
+- **0004 › Consequences, step 2:** the first project strips `docs/sdlc/` from its unpushed history, then adds the subtree like any other project. The old method (`git rm -r docs/sdlc`, then `subtree add`) made the next `subtree push` send the project's whole earlier history, product files included. A rehearsal against local bare repositories caught it before anything was published.
+- **[[docs/sdlc/phases/00-setup|Phase 0]]:** a new failure mode for removing and re-adding the folder.
+
 ## 0.5.2: 2026-12-12
 
 Subtree now works with a protected `main`. Decision [[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]] is amended and accepted again.
