@@ -99,8 +99,9 @@ On the remote's `main` branch, from day one:
 - Required status checks (CI) before merge, added as soon as the walking skeleton creates CI.
 - Conversations resolved before merge.
 - Approval by you required for anything touching production (G6).
+- Merge commits allowed, and linear history **not** required. Subtree add and pull PRs must be merged with a merge commit. A squash or rebase merge breaks the link between `docs/sdlc/` and `sdlc` ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]], Decision 3). Feature PRs may still be squash-merged.
 
-With GitHub: in the repository's web settings, Settings → Branches (or Rules) → add a rule for `main`. If `gh` is installed, `gh api` against the branch protection endpoint does the same. Local permissions in `.claude/settings.json` already block force pushes and destructive git commands for agents; branch protection is the server-side backstop.
+With GitHub: in the repository's web settings, Settings → Branches (or Rules) → add a rule for `main`. Leave "Require linear history" off. If the rule restricts merge methods, keep "Merge" among them. Under Settings → General → Pull Requests, keep "Allow merge commits" on. If `gh` is installed, `gh api` against the branch protection endpoint does the same. Local permissions in `.claude/settings.json` already block force pushes and destructive git commands for agents; branch protection is the server-side backstop.
 
 ### 6. Tracker
 
@@ -161,7 +162,7 @@ The setup checklist is complete:
 - [ ] `docs/sdlc/` added as a subtree of `sdlc` (`git log -1 --grep git-subtree-dir` finds the add commit), rest of the seed copied, remote created
 - [ ] Every required skill is visible in a new session and comes from the expected source
 - [ ] If the host is GitHub: the GitHub MCP server connects in a new session (`/mcp` lists it as connected); and if the tracker is GitHub Issues, `gh` is authenticated
-- [ ] Branch protection is on for `main`
+- [ ] Branch protection is on for `main`, with merge commits allowed and linear history not required
 - [ ] Tracker chosen and configured
 - [ ] AGENTS.md filled for Phase 0
 - [ ] Hook and permission checks behave as described in step 8
@@ -180,6 +181,7 @@ No numbered gate: the setup checklist above is the exit. Phase 1 starts only whe
 | Process copied instead of added as a subtree | `subtree pull` fails with "was never added"; projects' `docs/sdlc/` drift apart | Step 1 uses `git subtree add`; check the add commit is in the log |
 | Process edited for one product | A `subtree pull` conflicts, or a process doc mentions the product | Product material lives outside `docs/sdlc/`; process edits are lessons for every project |
 | No branch protection | A direct push to `main` skips G5 | Branch protection before the first feature |
+| Subtree PR squash- or rebase-merged | The next `subtree pull` conflicts across all of `docs/sdlc/`; `subtree push` gives a branch with no history in common with `sdlc`'s `main`; `sdlc` files appear at the repository root | Merge subtree add and pull PRs with a merge commit; don't require linear history on `main` |
 | Tools installed ahead of their level | Several tools for one job, unclear which one a step uses | Install Level 1 only |
 
 ## Lessons

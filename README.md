@@ -1,5 +1,5 @@
 ---
-version: 0.5.0
+version: 0.5.2
 maturity: draft
 ---
 
@@ -245,8 +245,10 @@ You are running two projects at once: **A**, the product, and **B**, the process
 
 Each project holds this folder as a git subtree of the `sdlc` repository ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]]). The remote is named `sdlc` in every project.
 
-- **Send an improvement back.** Commit the change to `docs/sdlc/` on its own, with no product files in the same commit. Then run `git subtree push --prefix docs/sdlc sdlc process/<short-name>` and merge that branch in the `sdlc` repository. If the push fails, copy the changed files into a clone of `sdlc` and commit them there.
-- **Take an update.** Between features, never in the middle of a gate, read the CHANGELOG entries since this project's `version:`, then run `git subtree pull --prefix docs/sdlc sdlc main --squash`. If an entry says a file in `seed/` changed, copy it to the project's `.claude/`, `.github/` or `AGENTS.md`.
+Both `main` branches are protected, so every change arrives through a pull request, and nothing here needs a force push.
+
+- **Send an improvement back.** Commit the change to `docs/sdlc/` on its own, with no product files in the same commit. If this project squash-merges its PRs, push before the PR merges, or give the process change a PR of its own. Then run `git subtree push --prefix docs/sdlc sdlc process/<short-name>`, which creates a new branch in `sdlc`, and open a PR there. Merge it with a merge commit. If the pushed branch shares no history with `sdlc`'s `main`, copy the changed files into a clone of `sdlc`, commit them on a `process/<short-name>` branch and open a PR.
+- **Take an update.** Between features, never in the middle of a gate, read the CHANGELOG entries since this project's `version:`. Then, on a branch, run `git subtree pull --prefix docs/sdlc sdlc main --squash` and open a PR. **Merge that PR with a merge commit, never squash or rebase**: subtree finds its last pull through the commit that a squash or rebase throws away ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]], Decision 3). If an entry says a file in `seed/` changed, copy it to the project's `.claude/`, `.github/` or `AGENTS.md`.
 - **Never adapt this folder to one product.** Product material lives outside it ([[docs/sdlc/decisions/0001-two-layer-docs|0001]]).
 
 ## Contents

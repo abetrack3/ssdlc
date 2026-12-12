@@ -2,6 +2,19 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.5.2: 2026-12-12
+
+Subtree now works with a protected `main`. Decision [[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]] is amended and accepted again.
+
+- **0004:** new Decision 3. Every subtree add and pull lands through a PR merged with a merge commit, never squashed or rebased, in both the project and `sdlc`. Decision 2 now says why a docs/sdlc commit stays on its own: `subtree split` keeps only the folder's part of a mixed commit but carries its message. The old claim that the push fails on such a commit was wrong. The bootstrap steps protect `sdlc`'s `main` after the first push and run the first project's switch on a branch.
+- **[[docs/sdlc/phases/00-setup|Phase 0]]:** step 5 requires merge commits to be allowed and linear history not to be required. The checklist and failure modes changed to match.
+- **[[docs/sdlc/README#Sharing changes between projects|README › Sharing changes between projects]]:** pull and push go through branches and PRs, with the merge method stated.
+- **Seed file changed:** `.claude/settings.json` asks before `git subtree push`, as it does before `git push`. Projects copy it again after pulling.
+
+## 0.5.1: 2026-12-12
+
+- Decision [[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]] accepted: the process has one source, shared into each project with `git subtree`. Its consequences for Phase 0 and the README shipped in 0.5.0; the `sdlc` repository is still created only when a second project starts. No step, gate or tool changes.
+
 ## 0.5.0: 2026-12-12
 
 The process gets one source, shared into each project instead of copied. Decision [[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]] (proposed) compares copying, a parent workspace folder, a git submodule, a git subtree and a plugin, and chooses the subtree.

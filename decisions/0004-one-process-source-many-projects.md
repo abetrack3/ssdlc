@@ -1,6 +1,6 @@
 ---
 date: 2026-12-12
-status: proposed
+status: accepted
 ---
 
 # 0004: One source for the process, shared into each project with git subtree
@@ -27,17 +27,24 @@ Phase 0 used to copy `docs/sdlc/` into every new repository. Each copy then chan
 ## Decision
 
 1. `docs/sdlc/` comes into each project with `git subtree add --squash` from the `sdlc` repository. Updates arrive with `git subtree pull --squash`. Improvements go back with `git subtree push` to a branch of `sdlc`, then merge there.
-2. A commit that changes `docs/sdlc/` changes nothing else. This keeps the push back to `sdlc` clean and keeps every process change paired with its CHANGELOG entry.
-3. A project takes updates between features, never in the middle of a gate. Before pulling, read the CHANGELOG entries since the version the project runs.
-4. A project never edits `docs/sdlc/` to fit its own product. Product-specific material lives outside the folder, as decided in [[docs/sdlc/decisions/0001-two-layer-docs|0001]]. An edit made in a project is either a process lesson for every project or it doesn't belong there.
-5. The rest of the seed (`.claude/`, `.github/PULL_REQUEST_TEMPLATE.md`, `AGENTS.md`) is still copied, because these files must sit at the repository root. Their source copies live in the `sdlc` repository under `seed/`, without the leading dots (`seed/claude/`, `seed/github/`), so that Claude Code doesn't load a second `.claude/` from inside `docs/sdlc/`. In a project they appear at `docs/sdlc/seed/`. A CHANGELOG entry that changes one of these files says so, and projects copy it again after pulling. Packaging `.claude/` as a Claude Code plugin waits until hand copying causes real friction, recorded in a retro.
+2. A commit that changes `docs/sdlc/` changes nothing else. This keeps every process change paired with its CHANGELOG entry and keeps product commit messages out of `sdlc`. `git subtree split` doesn't refuse a commit that also touches product files. It keeps only the `docs/sdlc/` part of the commit, but carries its message into `sdlc`. If the product repository squash-merges its pull requests, a commit like this is folded into the squash commit on `main`. So run `git subtree push` from the branch before its pull request is merged, or give the process change a pull request of its own.
+3. **Nothing in this flow writes to a protected `main` directly or needs a force push.** `git subtree push` creates a new `process/<short-name>` branch in `sdlc`. Every `subtree add` and `subtree pull` in a project runs on a branch and lands through a pull request. Those pull requests are merged with a **merge commit**, never squashed or rebased. `subtree add --squash` and `subtree pull --squash` create a merge commit, and one of its parents is a synthetic commit carrying `git-subtree-dir:` and `git-subtree-split:` lines. Subtree finds the last version pulled by searching for those lines:
+   - A squash merge throws that commit away. The next `subtree pull` can't find its base and conflicts across the whole folder, and the next `subtree push` builds a history that shares nothing with `sdlc`.
+   - A rebase merge drops the merge commit and replays the synthetic commit, whose files sit at the repository root instead of under `docs/sdlc/`.
+   - "Require linear history" refuses the merge commit, so the pull request can't be merged at all.
+
+   So branch protection on a project's `main` allows merge commits and doesn't require linear history. The same holds for `sdlc`: `process/*` branches merge there with a merge commit, so the commits on `sdlc`'s `main` are the ones the project pushed, and the next split from that project doesn't send them again.
+4. A project takes updates between features, never in the middle of a gate. Before pulling, read the CHANGELOG entries since the version the project runs.
+5. A project never edits `docs/sdlc/` to fit its own product. Product-specific material lives outside the folder, as decided in [[docs/sdlc/decisions/0001-two-layer-docs|0001]]. An edit made in a project is either a process lesson for every project or it doesn't belong there.
+6. The rest of the seed (`.claude/`, `.github/PULL_REQUEST_TEMPLATE.md`, `AGENTS.md`) is still copied, because these files must sit at the repository root. Their source copies live in the `sdlc` repository under `seed/`, without the leading dots (`seed/claude/`, `seed/github/`), so that Claude Code doesn't load a second `.claude/` from inside `docs/sdlc/`. In a project they appear at `docs/sdlc/seed/`. A CHANGELOG entry that changes one of these files says so, and projects copy it again after pulling. Packaging `.claude/` as a Claude Code plugin waits until hand copying causes real friction, recorded in a retro.
 
 ## Consequences
 
 - [[docs/sdlc/phases/00-setup|Phase 0]] step 1 adds the process with `git subtree` instead of copying it. Its entry criteria, checklist and failure modes changed to match. The [[docs/sdlc/README#Improving the process|README › Improving the process]] section gains the update and push-back commands.
+- [[docs/sdlc/phases/00-setup|Phase 0]] step 5 says which merge methods branch protection must allow (Decision 3). Its failure modes gain a squash-merged subtree pull request. The `.claude/settings.json` seed asks before `git subtree push`, as it already does before `git push`.
 - **Until a second project starts, nothing moves.** The process stays in the first product's repository and no `sdlc` repository exists yet. When the second project starts:
-  1. Create the `sdlc` repository from this folder's history: `git subtree split --prefix docs/sdlc -b sdlc-export`, then push that branch to the new repository as `main`. Add the `seed/` folder there, holding the rest of the seed.
-  2. In the first product's repository, replace the folder with a subtree of the new repository (`git rm -r docs/sdlc`, commit, then `git subtree add --prefix docs/sdlc sdlc main --squash`), so that every project is set up the same way.
-- If `git subtree push` fails (for example because a commit also touched product files), copy the changed files into a clone of `sdlc` and commit there. The next `subtree pull` reconciles the project.
+  1. Create the `sdlc` repository from this folder's history: `git subtree split --prefix docs/sdlc -b sdlc-export`, then push that branch to the new repository as `main`. Add the `seed/` folder there, holding the rest of the seed. Only then turn on branch protection for `sdlc`'s `main`, with the same rules as a project's `main`.
+  2. In the first product's repository, on a branch, replace the folder with a subtree of the new repository (`git rm -r docs/sdlc`, commit, then `git subtree add --prefix docs/sdlc sdlc main --squash`), so that every project is set up the same way. Merge that pull request with a merge commit.
+- If `git subtree push` can't produce a branch that shares history with `sdlc` (for example after a subtree pull request was squash-merged by mistake), copy the changed files into a clone of `sdlc`, commit on a `process/<short-name>` branch there and open a pull request. The next `subtree pull` reconciles the project.
 - This record doesn't decide how a product's own repositories are laid out. Phase 0 assumes one repository per product, holding all its apps and its product docs. Splitting a product across repositories is a design decision, recorded in that product's ADR at G3.
 - Revisit this decision if subtree commands cause friction in two retros, or if a second person starts contributing to the process.
