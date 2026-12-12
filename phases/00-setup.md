@@ -50,7 +50,8 @@ Copy into the new repository:
 - `docs/sdlc/` (this process), unchanged except for its CHANGELOG, which continues from the version you copied.
 - `.claude/settings.json`, `.claude/hooks/guard-approved-docs.mjs`, `.claude/skills/gate/`.
 - `.github/PULL_REQUEST_TEMPLATE.md`.
-- `AGENTS.md`: keep the "Two layers" and "Working rules" sections; reset the product line and "Commands" to "none yet".
+- `AGENTS.md`, unchanged: it names no product. It points to `README.md` for the product and holds "Commands" as "none yet" until Gate 3.
+- `README.md` is not copied. Write a new one for the product: title, one-line description (filled in Discovery), the "Where to start" links and a status line.
 - `.gitignore` (secrets, dependencies, OS noise; stack entries come after the stack ADR).
 - Create `docs/README.md` (the artifact map) and empty `docs/product/` and `docs/retros/` folders.
 

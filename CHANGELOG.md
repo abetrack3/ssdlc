@@ -2,6 +2,10 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.4.2: 2026-12-12
+
+- **Seed is now product-free.** `AGENTS.md` names no product and is copied unchanged; `README.md` holds the product name and is written fresh per project. [[docs/sdlc/phases/00-setup|Phase 0]] step 1 updated to match. Wording only.
+
 ## 0.4.1: 2026-12-12
 
 - Decision [[docs/sdlc/decisions/0003-tool-choice-full-comparison|0003]] accepted: the Matt Pocock skills stay the only planning flow, re-argued against BMAD, Spec Kit, gstack and pstack. Its consequence of reinstalling the Pocock `tdd` before the first feature is done. No step, gate or tool changes.
