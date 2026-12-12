@@ -125,7 +125,7 @@ The minimum viable agentic SDLC, which is Level 1:
 
 ## Every tool considered
 
-Status as of process version 0.3.0. "Adopted" tools are part of Level 1. Candidates name their level and the trigger that would bring them in. The comparison behind these verdicts is [[docs/sdlc/decisions/0003-tool-choice-full-comparison|decision 0003]].
+Status as of process version 0.4.0. "Adopted" tools are part of Level 1. Candidates name their level and the trigger that would bring them in. The comparison behind these verdicts is [[docs/sdlc/decisions/0003-tool-choice-full-comparison|decision 0003]].
 
 | Tool | What it is | Where it fits | Status | Why / adopt when |
 |---|---|---|---|---|
@@ -135,6 +135,8 @@ Status as of process version 0.3.0. "Adopted" tools are part of Level 1. Candida
 | `/research` | Primary-source research into a Markdown file | Phases 1–3 | **Adopted, L1** | Facts you can't answer from experience |
 | `/security-review` (Claude Code built-in) | Security review of pending changes | Phase 5 (G5), Phase 6 | **Adopted, L1, conditional** | Required at G5 for changes touching auth, personal data, payments, secrets or an external boundary |
 | ripgrep, Grep, Glob, IDE navigation | Exact search and symbol lookup | All | **Adopted, L1** | The first step of the context retrieval policy |
+| GitHub MCP server (`github/github-mcp-server`) | GitHub's MCP server: issues, pull requests, repositories, Actions | Phases 0, 4–6 | **Adopted, L1, when the remote is GitHub** | Agents work with GitHub without a CLI. Use a fine-grained token limited to the project's repositories, and keep merging with you: deny its merge tool in settings |
+| GitHub CLI (`gh`) | GitHub's command-line client | Phases 0, 4–5 | **Adopted, L1, only with GitHub Issues as the tracker** | The tracker instructions from `/setup-matt-pocock-skills` call `gh` to create, link and close issues. Not needed with the local tracker |
 | Spec Kit (`github/spec-kit`, `specify` CLI) | Spec-driven development toolkit: constitution → specify → clarify → plan → tasks → analyze → implement | Phases 4–5 | Not adopted; one idea borrowed | It is a second complete feature flow, with 4–6 documents per feature in `specs/`, competing with `/to-spec` and `/to-tickets`. Borrowed: its `analyze` step (cross-artifact consistency) is now a G4 checklist item; its constitution is covered by AGENTS.md and this folder |
 | BMAD Method (v7) | Full AI SDLC framework: personas (analyst, PM, PO, UX, architect, developer), a ticket tree (program → initiative → epic → story), spec-driven at every level | Phases 1–6 | Not adopted; ideas borrowed | Requires a `_bmad/` project install and replaces the artifact model with its own ticket tree and templates: a second source of truth. Borrowed: logical roles ([[docs/sdlc/operating-model\|operating-model.md]]), "start at the lowest level that holds the work", and its Ready-for-Development standard (in the ticket contract). Revisit for a portfolio of several products or a team |
 | gstack (`garrytan/gstack`) | Sprint skills: `/office-hours`, `/autoplan`, plan reviews, `/review`, `/qa` (real browser), `/gstack-ship` | Phases 5–6 | Candidate, L3 | Strongest at review and browser QA; the vendor's own evals report its review panel catching more planted bugs than a single read at about 2.4× the cost, with caveats. Adopt `/qa` when a web UI exists and staging acceptance in Phase 6 is repeatedly done by hand; adopt `/review` as a second lens when retros show `/code-review` missing defects. Its full install (`./setup`) writes global hooks into `~/.claude/settings.json`; read its SECURITY notes first. Its planning skills overlap the planning flow and stay unused |
@@ -240,7 +242,9 @@ User-level skills that this process assumes. They must be visible to the agent h
 - **From Superpowers** (quality discipline only): `verification-before-completion`, `using-git-worktrees`, `finishing-a-development-branch`
 - **Other**: `unlazy`, `research`
 - **Built into Claude Code**: plan mode, `/security-review`
-- **Tools**: `git`, `node` (runs the project hook), `gh` (GitHub issues, PRs and branch protection; needed when the tracker or the remote is GitHub)
+- **Tools**: `git`, `node` (runs the project hook)
+- **When the remote is GitHub**: the GitHub MCP server, for agents' issue, PR and repository work. Branch protection is set in the repository's web settings.
+- **When the tracker is GitHub Issues**: `gh` as well, authenticated. The tracker instructions that `/setup-matt-pocock-skills` writes call `gh` commands. With the local tracker (`.scratch/`), `gh` isn't needed
 
 Once per new repo, run `/setup-matt-pocock-skills`. It records the tracker choice in `docs/agents/` and adds an "Agent skills" block to [[AGENTS|AGENTS.md]].
 

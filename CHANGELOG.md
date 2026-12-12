@@ -2,6 +2,13 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.4.0: 2026-12-12
+
+The GitHub MCP server replaces `gh` as the default GitHub tool. `gh` stays only where a skill depends on it.
+
+- **[[docs/sdlc/tooling|Tooling]]:** new rows for the GitHub MCP server (adopted at Level 1 when the remote is GitHub, with a fine-grained token and its merge tool denied) and `gh` (adopted only with GitHub Issues as the tracker). Required installs now split GitHub tools by remote and by tracker.
+- **[[docs/sdlc/phases/00-setup|Phase 0]]:** step 2 installs the MCP server, and `gh` only for a GitHub Issues tracker. Step 5 sets branch protection in the web settings, with `gh api` as an option. Step 6 explains why GitHub Issues needs `gh`: the tracker instructions from `/setup-matt-pocock-skills` call `gh` commands. The checklist checks that the MCP server connects.
+
 ## 0.3.0: 2026-12-12
 
 Memory and knowledge tools added to the tool list, after an audit of the installed skill packs found gbrain installed but absent from [[docs/sdlc/tooling|tooling.md]], which claims to list every tool considered.

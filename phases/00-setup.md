@@ -58,7 +58,7 @@ Do **not** copy product artifacts (brief, PRD, ADRs, retros, glossary) from the 
 
 ### 2. Install user-level tools and skills
 
-Install everything under [[docs/sdlc/tooling#Required installs|tooling.md › Required installs]]: the Level 1 skills, `git`, `node`, and `gh` if the remote or tracker is GitHub. Don't install tools from later adoption levels yet.
+Install everything under [[docs/sdlc/tooling#Required installs|tooling.md › Required installs]]: the Level 1 skills, `git` and `node`. If the remote is GitHub, add the GitHub MCP server; add `gh` only if the tracker will be GitHub Issues (step 6). Don't install tools from later adoption levels yet.
 
 ### 3. Verify the skills
 
@@ -82,11 +82,13 @@ On the remote's `main` branch, from day one:
 - Conversations resolved before merge.
 - Approval by you required for anything touching production (G6).
 
-With GitHub: Settings → Branches (or Rules) → add a rule for `main`, or `gh api` against the branch protection endpoint. Local permissions in `.claude/settings.json` already block force pushes and destructive git commands for agents; branch protection is the server-side backstop.
+With GitHub: in the repository's web settings, Settings → Branches (or Rules) → add a rule for `main`. If `gh` is installed, `gh api` against the branch protection endpoint does the same. Local permissions in `.claude/settings.json` already block force pushes and destructive git commands for agents; branch protection is the server-side backstop.
 
 ### 6. Tracker
 
 Run `/setup-matt-pocock-skills`. Choose the tracker: GitHub Issues when the remote is GitHub and you want PRs to close issues, or the local tracker (`.scratch/`, committed to git) for a private or offline project. It records the choice in `docs/agents/` and adds an "Agent skills" block to AGENTS.md.
+
+GitHub Issues needs `gh`, installed and authenticated: the tracker instructions this skill writes create, link and close issues with `gh` commands, and the GitHub MCP server doesn't replace them. Without `gh`, choose the local tracker.
 
 ### 7. AGENTS.md for this product
 
@@ -139,7 +141,7 @@ The setup checklist is complete:
 
 - [ ] Seed copied, first commit on `main`, remote created
 - [ ] Every required skill is visible in a new session and comes from the expected source
-- [ ] `gh` (or the host's CLI) is authenticated, if the host is GitHub
+- [ ] If the host is GitHub: the GitHub MCP server connects in a new session (`/mcp` lists it as connected); and if the tracker is GitHub Issues, `gh` is authenticated
 - [ ] Branch protection is on for `main`
 - [ ] Tracker chosen and configured
 - [ ] AGENTS.md filled for Phase 0
