@@ -2,6 +2,16 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.7.0: 2026-12-13
+
+The tracker can live apart from the code host, and merging a PR closes its tickets either way. Decision [[docs/sdlc/decisions/0005-tracker-apart-from-code-host|0005]] (proposed) compares moving tickets by hand, the tracker's own integration, a bridge service and a CI workflow, and chooses the workflow as the default. The first project tracks work in Plane, which the old Phase 0 had no place for.
+
+- **[[docs/sdlc/phases/00-setup|Phase 0]]:** step 6 chooses between three kinds of tracker (on the code host, local, separate) by where the team tracks work, then wires up closing tickets on merge and checks it with a test PR. Step 2 installs the tracker's MCP server for a separate tracker. The checklist, failure modes and outputs changed to match.
+- **[[docs/sdlc/tooling|tooling.md]]:** new "Tracker contract" section, the operations every tracker must support, with fallbacks. New rows for the tracker's MCP server and the `tracker-sync` workflow.
+- **[[docs/sdlc/phases/05-build|Phase 5]]** step 7 and the Definition of Done in [[docs/sdlc/gates|gates.md]]: the PR says `Closes <ticket>`, and the ticket is done in the tracker once the PR merges.
+- **Seed files added:** `seed/github/workflows/tracker-sync.yml` and `seed/github/scripts/tracker-sync.mjs`, with a Plane adapter. The workflow is off unless the `TRACKER_KIND` repository variable is set, so projects can copy it whatever their tracker. Tests: `node --test docs/sdlc/seed/github/scripts/`.
+- **Seed file changed:** `seed/github/PULL_REQUEST_TEMPLATE.md` asks for `Closes <ticket>` in the Ticket section. Projects copy it, and the two new files, again after pulling.
+
 ## 0.6.1: 2026-12-12
 
 - Decision [[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]] accepted again, with the 0.5.3 fix to the first project's switch. No step, gate or tool changes. This is the first change sent from a project with `git subtree push`.

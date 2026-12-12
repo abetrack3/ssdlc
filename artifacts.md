@@ -220,7 +220,8 @@ project/
 ├── .scratch/<feature>/            local tracker: spec.md, issues/NN-slug.md (committed)
 ├── src/ or apps/, tests/          code, decided by the stack ADR
 └── .github/
-    ├── workflows/                 CI (walking skeleton)
+    ├── workflows/                 CI (walking skeleton); tracker-sync.yml (Phase 0, separate tracker)
+    ├── scripts/tracker-sync.mjs   used by tracker-sync.yml
     └── PULL_REQUEST_TEMPLATE.md
 ```
 

@@ -1,6 +1,8 @@
 ## Ticket
 
-<!-- Link or path to the ticket this PR implements. One ticket per PR. -->
+<!-- The ticket this PR implements, one per PR, as "Closes <ticket>" (e.g. Closes PSTORE-12, Closes #12) so the merge closes it. Write other ticket keys without "Closes". -->
+
+Closes 
 
 ## Spec
 

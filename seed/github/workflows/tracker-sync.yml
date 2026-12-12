@@ -1,0 +1,49 @@
+# Tracker sync: moves the tickets a pull request closes ("Closes PSTORE-12" in
+# the PR body) to In Progress when it is opened for review, and to Done when it
+# merges into the default branch. For a tracker that lives apart from the code
+# host (process decision 0005). The logic is in .github/scripts/tracker-sync.mjs.
+#
+# Off until configured: set the repository variable TRACKER_KIND (Settings →
+# Secrets and variables → Actions → Variables). For Plane, also set the
+# variables TRACKER_PROJECTS, PLANE_BASE_URL and PLANE_WORKSPACE_SLUG, and the
+# secret PLANE_API_KEY.
+
+name: Tracker sync
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tracker-sync-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # Skip when no tracker is configured, and for PRs from forks (they get no secrets).
+    if: vars.TRACKER_KIND != '' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sync tickets
+        run: node .github/scripts/tracker-sync.mjs
+        env:
+          TRACKER_KIND: ${{ vars.TRACKER_KIND }}
+          TRACKER_PROJECTS: ${{ vars.TRACKER_PROJECTS }}
+          PLANE_BASE_URL: ${{ vars.PLANE_BASE_URL }}
+          PLANE_WORKSPACE_SLUG: ${{ vars.PLANE_WORKSPACE_SLUG }}
+          PLANE_API_KEY: ${{ secrets.PLANE_API_KEY }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
