@@ -1,12 +1,16 @@
-# Tracker sync: moves the tickets a pull request closes ("Closes PSTORE-12" in
-# the PR body) to In Progress when it is opened for review, and to Done when it
-# merges into the default branch. For a tracker that lives apart from the code
+# Tracker sync: a PR whose body says "Closes PSTORE-12" moves that ticket to
+# the tracker's first "started" state when it is opened for review, and to its
+# first "completed" state when it merges into the default branch. Other ticket
+# keys in the body get a comment. For a tracker that lives apart from the code
 # host (process decision 0005). The logic is in .github/scripts/tracker-sync.mjs.
 #
-# Off until configured: set the repository variable TRACKER_KIND (Settings →
-# Secrets and variables → Actions → Variables). For Plane, also set the
-# variables TRACKER_PROJECTS, PLANE_BASE_URL and PLANE_WORKSPACE_SLUG, and the
-# secret PLANE_API_KEY.
+# Off until configured, in Settings → Secrets and variables → Actions:
+#   Variables: TRACKER_KIND (e.g. plane), TRACKER_PROJECTS (key prefixes, e.g. PSTORE)
+#   Plane:     variables PLANE_BASE_URL, PLANE_WORKSPACE_SLUG; secret PLANE_API_KEY
+#   Optional:  secrets CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET (both or
+#              neither), when the tracker sits behind Cloudflare Access
+#
+# Actions are pinned to commits; versions are recorded in decision 0005.
 
 name: Tracker sync
 
@@ -28,14 +32,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: .github/scripts
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 26
 
       - name: Sync tickets
         run: node .github/scripts/tracker-sync.mjs

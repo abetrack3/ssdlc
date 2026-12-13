@@ -1,48 +1,40 @@
 #!/usr/bin/env node
 // Tracker sync: when a pull request is opened or merged, move the tickets it
-// closes through the tracker's states, and leave a comment on every ticket it
-// names. It is for trackers that live apart from the code host (decision 0005);
+// closes through the tracker's states, and comment on the tickets it names.
+// For trackers that live apart from the code host (process decision 0005);
 // GitHub Issues closes its own issues and needs none of this.
 //
-// Run by .github/workflows/tracker-sync.yml. No dependencies: Node 20+ (built-in fetch).
-//
-// Configuration (environment):
-//   GITHUB_EVENT_PATH   set by GitHub Actions: the pull_request event payload
-//   TRACKER_KIND        which adapter to use: "plane"
-//   TRACKER_PROJECTS    ticket key prefixes to look for, e.g. "PSTORE" or "PSTORE,OPS"
-//   Plane adapter:      PLANE_BASE_URL, PLANE_WORKSPACE_SLUG, PLANE_API_KEY
-//   Optional:           CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET, when the
-//                       tracker sits behind Cloudflare Access
-//
-// Flags: --dry-run prints the planned changes and calls nothing.
+// Run by .github/workflows/tracker-sync.yml, whose header lists the settings.
+// No dependencies: Node 20+ (built-in fetch).
 
 import { appendFileSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-// State groups in workflow order. A ticket only ever moves forward, and a
-// cancelled ticket is never moved.
-const GROUP_RANK = { backlog: 0, unstarted: 1, started: 2, completed: 3, cancelled: 4 };
+// State groups in workflow order: a ticket only ever moves forward.
+const GROUP_RANK = { backlog: 0, unstarted: 1, started: 2, completed: 3 };
 
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /**
- * Find ticket keys in PR text. A key after a closing keyword (close, closes,
+ * Find ticket keys in a PR body. A key after a closing keyword (close, closes,
  * closed, fix, fixes, fixed, resolve, resolves, resolved) is "closing"; any
- * other key is a "mention". HTML comments and fenced code are ignored, so the
- * PR template's examples don't count. Only keys with a configured prefix match,
+ * other key is a "mention". HTML comments and code are ignored, so the PR
+ * template's examples don't count. Only keys with a configured prefix match,
  * so "SHA-256" or "UTF-8" are never read as tickets.
  */
-export function findTickets(text, projects) {
-  const clean = String(text ?? '')
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/```[\s\S]*?```/g, ' ');
+export function findTickets(body, projects) {
   if (!projects.length) return { closing: [], mentioned: [] };
-  const key = `\\[?\\b(?:${projects.map(escapeRegExp).join('|')})-\\d+\\b\\]?`;
-  const keyRe = new RegExp(`\\b(?:${projects.map(escapeRegExp).join('|')})-\\d+\\b`, 'gi');
+  const clean = String(body ?? '')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`[^`\n]*`/g, ' ');
+  const prefixes = projects.map(escapeRegExp).join('|');
+  const keyRe = new RegExp(`\\b(?:${prefixes})-\\d+\\b`, 'gi');
+  const listedKey = `\\[?${keyRe.source}\\]?`;
   const closeRe = new RegExp(
-    `\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\\b:?\\s+(${key}(?:\\s*(?:,|\\band\\b)\\s*${key})*)`,
+    `\\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\\b:?\\s+(${listedKey}(?:\\s*(?:,|\\band\\b)\\s*${listedKey})*)`,
     'gi',
   );
   const closing = new Set();
@@ -59,35 +51,36 @@ export function findTickets(text, projects) {
 
 /**
  * Decide what to do for one pull_request event. Returns a list of
- * { key, target, comment }: target is a state group ("started", "completed")
- * or null for a comment only.
+ * { key, closes, target, comment }: target is a state group ("started",
+ * "completed") or null for a comment only.
  */
 export function planActions(event, { projects }) {
   const pr = event.pull_request;
   if (!pr) return [];
-  const { closing, mentioned } = findTickets(`${pr.title ?? ''}\n${pr.body ?? ''}`, projects);
+  // Like GitHub's closing keywords, only the body counts, never the title.
+  const { closing, mentioned } = findTickets(pr.body, projects);
   if (!closing.length && !mentioned.length) return [];
 
-  const defaultBranch = event.repository?.default_branch;
+  const base = escapeHtml(pr.base?.ref ?? '');
   let target = null;
-  let what;
+  let eventPhrase;
   switch (event.action) {
     case 'opened':
     case 'reopened':
     case 'ready_for_review':
-      if (pr.draft) return []; // a draft does nothing until it is ready for review
+      if (pr.draft) return [];
       target = 'started';
-      what = event.action === 'reopened' ? 'reopened' : 'opened for review';
+      eventPhrase = event.action === 'reopened' ? 'reopened' : 'opened for review';
       break;
     case 'closed':
-      if (pr.merged && pr.base?.ref === defaultBranch) {
+      if (pr.merged && pr.base?.ref === event.repository?.default_branch) {
         target = 'completed';
-        what = `merged into ${pr.base.ref} (${String(pr.merge_commit_sha ?? '').slice(0, 7)})`;
+        eventPhrase = `merged into ${base} (${escapeHtml(String(pr.merge_commit_sha ?? '').slice(0, 7))})`;
       } else if (pr.merged) {
-        // Like GitHub's own closing keywords: only a merge into the default branch closes tickets.
-        what = `merged into ${pr.base?.ref}, not the default branch, so the ticket stays open`;
+        // Like GitHub: only a merge into the default branch closes tickets.
+        eventPhrase = `merged into ${base}, not the default branch, so the ticket stays open`;
       } else {
-        what = 'closed without merging';
+        eventPhrase = 'closed without merging';
       }
       break;
     default:
@@ -97,20 +90,23 @@ export function planActions(event, { projects }) {
   const link = `<a href="${escapeHtml(pr.html_url)}">PR #${pr.number}</a>`;
   const title = escapeHtml(pr.title ?? '');
   return [
-    ...closing.map((key) => ({ key, target, comment: `<p>${link} ${what}: ${title}</p>` })),
-    ...mentioned.map((key) => ({ key, target: null, comment: `<p>Mentioned in ${link} (${what}): ${title}</p>` })),
+    ...closing.map((key) => ({ key, closes: true, target, comment: `<p>${link} ${eventPhrase}: ${title}</p>` })),
+    ...mentioned.map((key) => ({
+      key,
+      closes: false,
+      target: null,
+      comment: `<p>Mentioned in ${link} (${eventPhrase}): ${title}</p>`,
+    })),
   ];
 }
 
-/** Plane adapter, on Plane's v1 REST API (served by Plane Cloud and self-hosted editions). */
+/** Plane adapter, on Plane's v1 REST API (written against Community Edition 1.5.1). */
 export function planeClient({ baseUrl, workspace, apiKey, extraHeaders = {}, fetchImpl = fetch }) {
   if (!baseUrl || !workspace || !apiKey) {
     throw new Error('Plane adapter needs PLANE_BASE_URL, PLANE_WORKSPACE_SLUG and PLANE_API_KEY');
   }
   const api = `${baseUrl.replace(/\/+$/, '')}/api/v1/workspaces/${encodeURIComponent(workspace)}`;
-  // Newer Plane serves work items at /work-items/, older self-hosted versions at /issues/.
-  let itemsPath = 'work-items';
-  const states = new Map();
+  const statesByProject = new Map();
 
   async function call(method, path, body) {
     const res = await fetchImpl(api + path, {
@@ -128,101 +124,111 @@ export function planeClient({ baseUrl, workspace, apiKey, extraHeaders = {}, fet
       throw new Error(`${method} ${path}: redirected (HTTP ${res.status}); is the tracker behind a login such as Cloudflare Access?`);
     }
     if (!res.ok) {
-      const err = new Error(`${method} ${path}: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
-      err.status = res.status;
-      throw err;
+      const detail = res.status === 404 ? 'not found' : (await res.text()).slice(0, 200);
+      throw new Error(`${method} ${path}: HTTP ${res.status} ${detail}`);
     }
     return res.status === 204 ? null : res.json();
   }
 
   const idOf = (v) => (v && typeof v === 'object' ? v.id : v);
+  const itemPath = (ticket) => `/projects/${ticket.project}/work-items/${ticket.id}/`;
 
   async function projectStates(projectId) {
-    if (!states.has(projectId)) {
+    if (!statesByProject.has(projectId)) {
       const data = await call('GET', `/projects/${projectId}/states/`);
-      states.set(projectId, data.results ?? data);
+      statesByProject.set(projectId, data.results ?? data);
     }
-    return states.get(projectId);
+    return statesByProject.get(projectId);
   }
 
   return {
+    /** Returns { key, id, project, state: { id, name, group } }. */
     async getTicket(key) {
-      let item;
-      try {
-        item = await call('GET', `/${itemsPath}/${key}/`);
-      } catch (e) {
-        if (e.status !== 404 || itemsPath !== 'work-items') throw e;
-        // A 404 means either an older Plane or a ticket that doesn't exist. Switch
-        // to /issues/ only if the ticket is found there.
-        try {
-          item = await call('GET', `/issues/${key}/`);
-          itemsPath = 'issues';
-        } catch (e2) {
-          if (e2.status === 404) throw new Error(`${key} not found in the tracker`);
-          throw e2;
-        }
-      }
-      return { key, id: item.id, project: idOf(item.project), state: idOf(item.state) };
+      const item = await call('GET', `/work-items/${key}/`);
+      const project = idOf(item.project);
+      const stateId = idOf(item.state);
+      const state = (await projectStates(project)).find((s) => s.id === stateId) ?? { id: stateId, name: 'unknown', group: 'backlog' };
+      return { key, id: item.id, project, state };
     },
 
     /** Move a ticket to the first state of a group, never backwards. */
     async moveTo(ticket, group) {
-      const all = await projectStates(ticket.project);
-      const current = all.find((s) => s.id === ticket.state);
-      const target = all
+      const target = (await projectStates(ticket.project))
         .filter((s) => s.group === group)
         .sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0))[0];
       if (!target) throw new Error(`project has no state in group "${group}"`);
-      if (current && GROUP_RANK[current.group] >= GROUP_RANK[group]) {
-        return { moved: false, from: current.name, to: current.name };
-      }
-      await call('PATCH', `/projects/${ticket.project}/${itemsPath}/${ticket.id}/`, { state: target.id });
-      return { moved: true, from: current?.name ?? 'unknown', to: target.name };
+      if (GROUP_RANK[ticket.state.group] >= GROUP_RANK[group]) return { moved: false, from: ticket.state.name };
+      await call('PATCH', itemPath(ticket), { state: target.id });
+      return { moved: true, from: ticket.state.name, to: target.name };
     },
 
     async comment(ticket, html) {
-      await call('POST', `/projects/${ticket.project}/${itemsPath}/${ticket.id}/comments/`, { comment_html: html });
+      await call('POST', `${itemPath(ticket)}comments/`, { comment_html: html });
     },
   };
 }
 
 const adapters = {
-  plane: (env) =>
+  plane: (env, extraHeaders, fetchImpl) =>
     planeClient({
       baseUrl: env.PLANE_BASE_URL,
       workspace: env.PLANE_WORKSPACE_SLUG,
       apiKey: env.PLANE_API_KEY,
-      extraHeaders: env.CF_ACCESS_CLIENT_ID
-        ? { 'CF-Access-Client-Id': env.CF_ACCESS_CLIENT_ID, 'CF-Access-Client-Secret': env.CF_ACCESS_CLIENT_SECRET ?? '' }
-        : {},
+      extraHeaders,
+      fetchImpl,
     }),
 };
 
-/** Apply the planned actions. Returns one result line per ticket and the number of failures. */
-export async function run(actions, client) {
+/** Build the tracker client from the workflow's environment, failing early on bad settings. */
+export function clientFromEnv(env, fetchImpl = fetch) {
+  const makeClient = adapters[env.TRACKER_KIND];
+  if (!makeClient) throw new Error(`Unknown TRACKER_KIND "${env.TRACKER_KIND ?? ''}"; known: ${Object.keys(adapters).join(', ')}`);
+  const cfId = env.CF_ACCESS_CLIENT_ID;
+  const cfSecret = env.CF_ACCESS_CLIENT_SECRET;
+  if (Boolean(cfId) !== Boolean(cfSecret)) {
+    throw new Error('Set both CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET, or neither');
+  }
+  const extraHeaders = cfId ? { 'CF-Access-Client-Id': cfId, 'CF-Access-Client-Secret': cfSecret } : {};
+  return makeClient(env, extraHeaders, fetchImpl);
+}
+
+/**
+ * Apply the planned actions. A closing ticket that can't be updated is a
+ * failure; a mention that can't be, or any cancelled ticket, is a warning.
+ */
+export async function applyActions(actions, client) {
   const lines = [];
+  const warnings = [];
   let failures = 0;
   for (const a of actions) {
     try {
       const ticket = await client.getTicket(a.key);
+      if (ticket.state.group === 'cancelled') {
+        // Left exactly as the person left it; the warning reaches whoever can act.
+        warnings.push(`${a.key} is ${ticket.state.name}; left alone. Reopen it if this work is back on.`);
+        continue;
+      }
       let note = 'commented';
       if (a.target) {
         const r = await client.moveTo(ticket, a.target);
-        note = r.moved ? `moved ${r.from} → ${r.to}, commented` : `left in ${r.from} (no backward moves), commented`;
+        note = r.moved ? `moved ${r.from} → ${r.to}, commented` : `already in ${r.from}, commented`;
       }
       await client.comment(ticket, a.comment);
       lines.push(`${a.key}: ${note}`);
     } catch (e) {
-      failures++;
-      lines.push(`${a.key}: FAILED: ${e.message}`);
+      if (a.closes) {
+        failures++;
+        lines.push(`${a.key}: FAILED: ${e.message}`);
+      } else {
+        warnings.push(`${a.key} (mentioned): ${e.message}`);
+      }
     }
   }
-  return { lines, failures };
+  return { lines, warnings, failures };
 }
 
 async function main() {
   const env = process.env;
-  const dryRun = process.argv.includes('--dry-run');
   const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8'));
   const projects = (env.TRACKER_PROJECTS ?? '').split(/[\s,]+/).filter(Boolean);
   if (!projects.length) throw new Error('TRACKER_PROJECTS is not set (the ticket key prefixes, e.g. "PSTORE")');
@@ -232,18 +238,13 @@ async function main() {
     console.log('No ticket keys for this event; nothing to do.');
     return;
   }
-  if (dryRun) {
-    for (const a of actions) console.log(`${a.key}: ${a.target ? `move to ${a.target} group, ` : ''}comment ${a.comment}`);
-    return;
-  }
-
-  const makeClient = adapters[env.TRACKER_KIND];
-  if (!makeClient) throw new Error(`Unknown TRACKER_KIND "${env.TRACKER_KIND ?? ''}"; known: ${Object.keys(adapters).join(', ')}`);
-  const { lines, failures } = await run(actions, makeClient(env));
+  const { lines, warnings, failures } = await applyActions(actions, clientFromEnv(env));
 
   for (const line of lines) console.log(line.includes('FAILED') ? `::error::${line}` : line);
+  for (const w of warnings) console.log(`::warning::${w}`);
   if (env.GITHUB_STEP_SUMMARY) {
-    appendFileSync(env.GITHUB_STEP_SUMMARY, `### Tracker sync\n\n${lines.map((l) => `- ${l}`).join('\n')}\n`);
+    const items = [...lines, ...warnings.map((w) => `⚠️ ${w}`)];
+    appendFileSync(env.GITHUB_STEP_SUMMARY, `### Tracker sync\n\n${items.map((l) => `- ${l}`).join('\n')}\n`);
   }
   if (failures) process.exitCode = 1;
 }

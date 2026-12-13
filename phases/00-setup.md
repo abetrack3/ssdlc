@@ -118,7 +118,7 @@ Run `/setup-matt-pocock-skills`. For a separate tracker, answer "Other" and desc
 **Closing tickets on merge.** A separate tracker doesn't see merges, so wire it up now:
 
 1. If the tracker has its own integration with the code host that moves linked tickets on PR events (Plane's GitHub integration is one, on paid plans), use it and leave `tracker-sync` off.
-2. Otherwise configure the seed's `tracker-sync` workflow. In the repository's Actions settings, set the variables `TRACKER_KIND` (for example `plane`) and `TRACKER_PROJECTS` (the ticket key prefixes, for example `PSTORE`), plus the adapter's own: for Plane, the variables `PLANE_BASE_URL` and `PLANE_WORKSPACE_SLUG` and the secret `PLANE_API_KEY`. If the tracker sits behind Cloudflare Access, add the secrets `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` from a service token.
+2. Otherwise configure the seed's `tracker-sync` workflow. In the repository's Actions settings, set the variables `TRACKER_KIND` (for example `plane`) and `TRACKER_PROJECTS` (the ticket key prefixes, for example `PSTORE`), plus the adapter's own: for Plane, the variables `PLANE_BASE_URL` and `PLANE_WORKSPACE_SLUG` and the secret `PLANE_API_KEY`. If the tracker sits behind Cloudflare Access, add the secrets `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` from a service token (both or neither). PRs from forks get no secrets, so the workflow skips them: move their tickets by hand.
 3. Check it: create a test ticket, open a PR whose body says `Closes <ticket>` (it should move to the started state and get a comment), merge it, and confirm the ticket reaches done. Cancel the test ticket afterwards.
 
 With a tracker on the code host or the local tracker, leave `TRACKER_KIND` unset: the workflow then never runs.

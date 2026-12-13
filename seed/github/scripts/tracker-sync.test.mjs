@@ -2,7 +2,7 @@
 // Offline: the Plane API is replaced by an in-memory fake.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findTickets, planActions, planeClient, run } from './tracker-sync.mjs';
+import { applyActions, clientFromEnv, findTickets, planActions, planeClient } from './tracker-sync.mjs';
 
 const P = ['PSTORE'];
 
@@ -17,8 +17,9 @@ test('every closing keyword form counts, case-insensitively', () => {
   assert.equal(findTickets(text, P).closing.length, 6);
 });
 
-test('HTML comments, fenced code and unconfigured prefixes are ignored', () => {
-  const body = '<!-- e.g. Closes PSTORE-7 -->\n```\nCloses PSTORE-8\n```\nUses SHA-256 and UTF-8. Closes OTHER-3';
+test('HTML comments, code and unconfigured prefixes are ignored', () => {
+  const body =
+    '<!-- e.g. Closes PSTORE-7 -->\n```\nCloses PSTORE-8\n```\nWrite `Closes PSTORE-9` to close.\nUses SHA-256 and UTF-8. Closes OTHER-3';
   assert.deepEqual(findTickets(body, P), { closing: [], mentioned: [] });
 });
 
@@ -44,8 +45,12 @@ const event = (action, pr = {}) => ({
 
 test('opening a PR moves closing tickets to started and comments on mentions', () => {
   const a = planActions(event('opened'), { projects: P });
-  assert.deepEqual(a.map((x) => [x.key, x.target]), [['PSTORE-1', 'started'], ['PSTORE-2', null]]);
+  assert.deepEqual(a.map((x) => [x.key, x.closes, x.target]), [['PSTORE-1', true, 'started'], ['PSTORE-2', false, null]]);
   assert.match(a[0].comment, /PR #5<\/a> opened for review: Add &lt;upload&gt;/);
+});
+
+test('only the body counts: a closing keyword in the title does nothing', () => {
+  assert.deepEqual(planActions(event('closed', { merged: true, title: 'Fix PSTORE-3 crash', body: '' }), { projects: P }), []);
 });
 
 test('a draft PR does nothing until it is ready for review', () => {
@@ -67,13 +72,18 @@ test('merging into another branch, or closing unmerged, only comments', () => {
   }
 });
 
-test('other events and PRs without keys do nothing', () => {
-  assert.deepEqual(planActions(event('synchronize'), { projects: P }), []);
-  assert.deepEqual(planActions(event('opened', { body: 'no ticket', title: 'x' }), { projects: P }), []);
+test('the base branch name is escaped in comments', () => {
+  const a = planActions(event('closed', { merged: true, base: { ref: 'x<b>&y' } }), { projects: P });
+  assert.match(a[0].comment, /merged into x&lt;b&gt;&amp;y,/);
 });
 
-// In-memory stand-in for Plane's v1 API.
-function fakePlane({ state = 's-backlog', itemsPath = 'work-items' } = {}) {
+test('other events and PRs without keys do nothing', () => {
+  assert.deepEqual(planActions(event('synchronize'), { projects: P }), []);
+  assert.deepEqual(planActions(event('opened', { body: 'no ticket' }), { projects: P }), []);
+});
+
+// In-memory stand-in for Plane's v1 API: one ticket, PSTORE-1, in project p1.
+function fakePlane({ state = 's-backlog' } = {}) {
   const calls = [];
   const item = { id: 'i1', project: 'p1', state };
   const states = [
@@ -88,56 +98,59 @@ function fakePlane({ state = 's-backlog', itemsPath = 'work-items' } = {}) {
   const fetchImpl = async (url, opts) => {
     const path = url.replace('https://plane.test/api/v1/workspaces/ws', '');
     calls.push({ method: opts.method, path, body: opts.body && JSON.parse(opts.body), headers: opts.headers });
-    if (!path.includes(`/${itemsPath}/`) && !path.includes('/states/')) return json(404, { detail: 'Not found' });
-    if (opts.method === 'GET' && path === `/${itemsPath}/PSTORE-1/`) return json(200, item);
+    if (opts.method === 'GET' && path === '/work-items/PSTORE-1/') return json(200, item);
     if (opts.method === 'GET' && path === '/projects/p1/states/') return json(200, { results: states });
-    if (opts.method === 'PATCH') return json(200, { ...item, state: JSON.parse(opts.body).state });
-    if (opts.method === 'POST') return json(201, {});
-    return json(404, {});
+    if (opts.method === 'PATCH' && path === '/projects/p1/work-items/i1/') return json(200, item);
+    if (opts.method === 'POST' && path === '/projects/p1/work-items/i1/comments/') return json(201, {});
+    return json(404, { detail: 'Not found' });
   };
   const client = planeClient({ baseUrl: 'https://plane.test/', workspace: 'ws', apiKey: 'k', fetchImpl });
-  return { client, calls };
+  return { client, calls, fetchImpl };
 }
 
-test('moves forward to the first state of the group, by sequence', async () => {
+const closes = (target) => ({ key: 'PSTORE-1', closes: true, target, comment: '<p>hi</p>' });
+
+test('moves forward to the first state of the group, by sequence, and comments', async () => {
   const { client, calls } = fakePlane();
-  const { lines, failures } = await run([{ key: 'PSTORE-1', target: 'started', comment: '<p>hi</p>' }], client);
-  assert.equal(failures, 0);
-  assert.equal(lines[0], 'PSTORE-1: moved Backlog → In Progress, commented');
-  const patch = calls.find((c) => c.method === 'PATCH');
-  assert.equal(patch.path, '/projects/p1/work-items/i1/');
-  assert.deepEqual(patch.body, { state: 's-progress' });
+  const r = await applyActions([closes('started')], client);
+  assert.deepEqual(r, { lines: ['PSTORE-1: moved Backlog → In Progress, commented'], warnings: [], failures: 0 });
+  assert.deepEqual(calls.find((c) => c.method === 'PATCH').body, { state: 's-progress' });
   const post = calls.find((c) => c.method === 'POST');
-  assert.equal(post.path, '/projects/p1/work-items/i1/comments/');
   assert.deepEqual(post.body, { comment_html: '<p>hi</p>' });
   assert.equal(post.headers['X-API-Key'], 'k');
 });
 
-test('never moves a ticket backwards, and never moves a cancelled one', async () => {
-  for (const state of ['s-done', 's-cancelled', 's-review']) {
+test('never moves a ticket backwards', async () => {
+  for (const state of ['s-done', 's-review']) {
     const { client, calls } = fakePlane({ state });
-    const { lines } = await run([{ key: 'PSTORE-1', target: 'started', comment: 'c' }], client);
-    assert.match(lines[0], /no backward moves/);
+    const { lines } = await applyActions([closes('started')], client);
+    assert.match(lines[0], /already in (Done|In Review), commented/);
     assert.equal(calls.filter((c) => c.method === 'PATCH').length, 0);
   }
 });
 
-test('falls back to /issues/ on older self-hosted Plane', async () => {
-  const { client, calls } = fakePlane({ itemsPath: 'issues' });
-  const { failures } = await run([{ key: 'PSTORE-1', target: 'completed', comment: 'c' }], client);
-  assert.equal(failures, 0);
-  assert.equal(calls.find((c) => c.method === 'PATCH').path, '/projects/p1/issues/i1/');
+test('a cancelled ticket is left alone, with a warning and no failure', async () => {
+  const { client, calls } = fakePlane({ state: 's-cancelled' });
+  const r = await applyActions([closes('completed')], client);
+  assert.deepEqual(r.warnings, ['PSTORE-1 is Cancelled; left alone. Reopen it if this work is back on.']);
+  assert.equal(r.failures, 0);
+  assert.equal(calls.filter((c) => c.method !== 'GET').length, 0);
 });
 
-test('a failing ticket is reported and the rest still run', async () => {
+test('a closing ticket that fails is a failure; a mention that fails is a warning', async () => {
   const { client } = fakePlane();
-  const { lines, failures } = await run(
-    [{ key: 'PSTORE-404', target: 'completed', comment: 'c' }, { key: 'PSTORE-1', target: null, comment: 'c' }],
+  const r = await applyActions(
+    [
+      { key: 'PSTORE-404', closes: true, target: 'completed', comment: 'c' },
+      { key: 'PSTORE-405', closes: false, target: null, comment: 'c' },
+      { key: 'PSTORE-1', closes: false, target: null, comment: 'c' },
+    ],
     client,
   );
-  assert.equal(failures, 1);
-  assert.match(lines[0], /PSTORE-404: FAILED/);
-  assert.equal(lines[1], 'PSTORE-1: commented');
+  assert.equal(r.failures, 1);
+  assert.match(r.lines[0], /PSTORE-404: FAILED: .*HTTP 404 not found/);
+  assert.equal(r.lines[1], 'PSTORE-1: commented');
+  assert.match(r.warnings[0], /PSTORE-405 \(mentioned\): .*not found/);
 });
 
 test('a redirect (for example to a login page) fails with a hint', async () => {
@@ -148,4 +161,23 @@ test('a redirect (for example to a login page) fails with a hint', async () => {
     fetchImpl: async () => ({ status: 302, ok: false, text: async () => '' }),
   });
   await assert.rejects(client.getTicket('PSTORE-1'), /Cloudflare Access/);
+});
+
+const planeEnv = { TRACKER_KIND: 'plane', PLANE_BASE_URL: 'https://plane.test', PLANE_WORKSPACE_SLUG: 'ws', PLANE_API_KEY: 'k' };
+
+test('settings are checked before any call', () => {
+  assert.throws(() => clientFromEnv({ ...planeEnv, TRACKER_KIND: 'jira' }), /Unknown TRACKER_KIND "jira"/);
+  assert.throws(() => clientFromEnv({ ...planeEnv, PLANE_API_KEY: '' }), /PLANE_API_KEY/);
+  assert.throws(() => clientFromEnv({ ...planeEnv, CF_ACCESS_CLIENT_ID: 'id' }), /both .* or neither/);
+});
+
+test('Cloudflare Access headers are sent on every call when both are set', async () => {
+  const { fetchImpl, calls } = fakePlane();
+  const client = clientFromEnv({ ...planeEnv, CF_ACCESS_CLIENT_ID: 'id', CF_ACCESS_CLIENT_SECRET: 'sec' }, fetchImpl);
+  await applyActions([closes('started')], client);
+  assert.ok(calls.length > 0);
+  for (const c of calls) {
+    assert.equal(c.headers['CF-Access-Client-Id'], 'id');
+    assert.equal(c.headers['CF-Access-Client-Secret'], 'sec');
+  }
 });
