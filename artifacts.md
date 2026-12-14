@@ -124,6 +124,7 @@ The standard document types, what each answers, and how this process covers it. 
 
 | Artifact | Contains | Phase |
 |---|---|---|
+| Toolchain record | Code host, CI, tracker, how agents reach them, how merges close tickets, setting names, pinned versions | 0 |
 | Product brief | Vision, problem, users, objectives, scope, success metrics | 1 |
 | Glossary | Resolved domain terms | 1 onwards |
 | PRD | Capabilities, stories, priorities, acceptance criteria | 2 |
@@ -204,6 +205,7 @@ project/
 ├── CODING_STANDARDS.md            read by /code-review (Phase 3)
 ├── docs/
 │   ├── README.md                  map of product artifacts
+│   ├── toolchain.md               code host, CI, tracker and how they are wired (Phase 0)
 │   ├── sdlc/                      this process (project-agnostic)
 │   ├── product/
 │   │   ├── brief.md               Phase 1
@@ -219,10 +221,10 @@ project/
 │   └── retros/YYYY-MM-DD-<feature>.md       end of each feature
 ├── .scratch/<feature>/            local tracker: spec.md, issues/NN-slug.md (committed)
 ├── src/ or apps/, tests/          code, decided by the stack ADR
-└── .github/
-    ├── workflows/                 CI (walking skeleton); tracker-sync.yml (Phase 0, separate tracker)
-    ├── scripts/tracker-sync.mjs   used by tracker-sync.yml
-    └── PULL_REQUEST_TEMPLATE.md
+└── <code host and CI config>      PR template, CI pipelines, any tracker sync job;
+                                   paths set by the host and CI (docs/toolchain.md)
 ```
+
+The toolchain record holds the project's platform facts, so the process never has to ([[docs/sdlc/decisions/0006-process-names-needs-project-names-vendors|0006]]).
 
 Organise the repo around artifacts, not around agents: an agent role has no folder of its own; it reads and writes the artifacts above.

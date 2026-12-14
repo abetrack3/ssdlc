@@ -28,12 +28,12 @@ Every later phase assumes these pieces exist. A missing tracker means `/to-spec`
 
 ```mermaid
 flowchart TB
-    S1["1. Add the process (git subtree),<br/>copy .claude, .github, AGENTS.md"]
+    S1["1. Add the process (git subtree),<br/>copy the seed"]
     S2["2. Install user-level tools and skills"]
     S3{"3. Skills visible and<br/>from the right source?"}
     S3F["Fix links or reinstall;<br/>resolve name collisions"]
-    S4["4. Remote and first push"]
-    S5["5. Branch protection on main"]
+    S4["4. Code host meets the requirements;<br/>remote and first push"]
+    S5["5. Branch rules on main"]
     S6["6. Tracker: /setup-matt-pocock-skills,<br/>then closing tickets on merge"]
     S7["7. Fill AGENTS.md for this product"]
     S8["8. Verify guardrails:<br/>hook and permissions fire"]
@@ -59,7 +59,7 @@ git subtree add --prefix docs/sdlc sdlc main --squash
 Then copy from `docs/sdlc/seed/` to the repository root, restoring the leading dots (they are dropped in the seed so that Claude Code doesn't load a second `.claude/`):
 
 - `seed/claude/` → `.claude/` (`settings.json`, `hooks/guard-approved-docs.mjs`, `skills/gate/`).
-- `seed/github/` → `.github/`: `PULL_REQUEST_TEMPLATE.md`, `workflows/tracker-sync.yml` and `scripts/tracker-sync.mjs` (not its `.test.mjs`). The workflow stays off until step 6 configures it.
+- `seed/pull-request-template.md` → wherever the code host reads a default PR template (for example `.github/PULL_REQUEST_TEMPLATE.md` on GitHub, `.gitlab/merge_request_templates/Default.md` on GitLab). If the host has none, keep it at `docs/pull-request-template.md` and paste it into each PR. Record the path in the toolchain record.
 - `seed/AGENTS.md` → `AGENTS.md`, unchanged: it names no product. It points to `README.md` for the product and holds "Commands" as "none yet" until Gate 3.
 
 If the `sdlc` repository doesn't exist yet, this is the second project: create `sdlc` from the first project's history first, as [[docs/sdlc/decisions/0004-one-process-source-many-projects#Consequences|0004 › Consequences]] describes.
@@ -69,12 +69,13 @@ Then create the product's own files:
 - `README.md`, written new for the product rather than copied: title, one-line description (filled in Discovery), the "Where to start" links and a status line.
 - `.gitignore` (secrets, dependencies, OS noise; stack entries come after the stack ADR).
 - Create `docs/README.md` (the artifact map) and empty `docs/product/` and `docs/retros/` folders.
+- `docs/toolchain.md` from [[docs/sdlc/templates/toolchain|templates/toolchain.md]]: the record of this project's code host, CI and tracker. Steps 4–6 fill it in. Platform facts go here, never into `docs/sdlc/` ([[docs/sdlc/decisions/0006-process-names-needs-project-names-vendors|0006]]).
 
 Do **not** copy product artifacts (brief, PRD, ADRs, retros, glossary) from the previous project.
 
 ### 2. Install user-level tools and skills
 
-Install everything under [[docs/sdlc/tooling#Required installs|tooling.md › Required installs]]: the Level 1 skills, `git` and `node`. If the remote is GitHub, add the GitHub MCP server; add `gh` only if the tracker will be GitHub Issues, or the tracker's own MCP server if it will be a separate tracker such as Plane (step 6). Don't install tools from later adoption levels yet.
+Install everything under [[docs/sdlc/tooling#Required installs|tooling.md › Required installs]]: the Level 1 skills, `git` and `node`. Then give agents one way to reach the code host and one way to reach the tracker (step 6): an MCP server, a CLI or an API, whichever you prefer. The process doesn't prefer one. Limit each credential to the project, and keep merging out of the agent's reach. Record each path in the toolchain record. Don't install tools from later adoption levels yet.
 
 ### 3. Verify the skills
 
@@ -84,15 +85,21 @@ Skills are the process's moving parts, so check them, don't assume:
 - **From the expected source.** Two skill packs can ship a skill with the same name (for example `tdd`), and installing the second one replaces the first everywhere it is linked. After every install, check the source of each required skill (the installer's lock file, such as `~/.agents/.skill-lock.json`, records it) and reinstall the expected one if it changed.
 - **Callable.** Open a new session and confirm `/to-spec`, `/to-tickets`, `/implement` and `/gate` are offered, and that the skills `/implement` calls (`tdd`, `code-review`) are the expected versions.
 
-### 4. Version control and remote
+### 4. Code host and remote
 
-Commit the copied seed and product files on `main`, create the remote (private by default, empty, and with SHA-256 object IDs to match the local repository) and push. Work from here on happens on branches.
+Pick the code host. Any host works if it meets what the process needs, so check these before choosing:
+
+- **SHA-256 repositories.** The process and every project use SHA-256 object IDs (step 1), and git can't move commits between formats.
+- **Pull or merge requests**, with a default template location or a way to paste one.
+- **Branch rules** as in step 5: block direct and force pushes, allow merge commits, don't require linear history.
+
+Record the host, the reason, and how each requirement was checked in the toolchain record. Then commit the copied seed and product files on `main`, create the remote (private by default, empty, SHA-256) and push. Work from here on happens on branches.
 
 Never edit `docs/sdlc/` to fit this product. To improve the process, or take a newer version of it, follow [[docs/sdlc/README#Sharing changes between projects|README › Sharing changes between projects]].
 
-### 5. Branch protection
+### 5. Branch rules
 
-On the remote's `main` branch, from day one:
+On the remote's `main` branch, from day one (code hosts call this branch protection, protected branches or rules):
 
 - No direct pushes; pull requests required.
 - No force pushes and no branch deletion.
@@ -101,27 +108,27 @@ On the remote's `main` branch, from day one:
 - Approval by you required for anything touching production (G6).
 - Merge commits allowed, and linear history **not** required. Subtree add and pull PRs must be merged with a merge commit. A squash or rebase merge breaks the link between `docs/sdlc/` and `sdlc` ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]], Decision 3). Feature PRs may still be squash-merged.
 
-With GitHub: in the repository's web settings, Settings → Branches (or Rules) → add a rule for `main`. Leave "Require linear history" off. If the rule restricts merge methods, keep "Merge" among them. Under Settings → General → Pull Requests, keep "Allow merge commits" on. If `gh` is installed, `gh api` against the branch protection endpoint does the same. Local permissions in `.claude/settings.json` already block force pushes and destructive git commands for agents; branch protection is the server-side backstop.
+Hosts put these settings in different places, and some split them between the branch rule and the repository's merge settings. Check both, and record where each rule is set in the toolchain record. Local permissions in `.claude/settings.json` already block force pushes and destructive git commands for agents; the branch rules are the server-side backstop.
 
 ### 6. Tracker
 
 Choose the tracker by where you actually track work. There are three kinds ([[docs/sdlc/decisions/0005-tracker-apart-from-code-host|0005]]):
 
-| Kind | Pick it when | Agents need |
+| Kind | Pick it when | Merges close tickets by |
 |---|---|---|
-| On the code host (GitHub Issues, GitLab) | The work is tracked next to the code, and you want merges to close issues with no extra setup | `gh` / `glab`, installed and authenticated. The GitHub MCP server doesn't replace `gh` here: the tracker instructions call `gh` commands |
-| Local (`.scratch/`, committed to git) | A private or offline project | Nothing extra |
-| Separate (Plane, Linear, Jira) | The team already tracks work in another tool | That tool's MCP server, with a key limited to the project |
+| On the code host | The work is tracked next to the code | The host itself, with no extra setup |
+| Local (`.scratch/`, committed to git) | A private or offline project | The PR setting the ticket file's `Status:` |
+| Separate (a dedicated tracking tool) | The team already tracks work in another tool | One of the ways below |
 
-Run `/setup-matt-pocock-skills`. For a separate tracker, answer "Other" and describe the tool; the skill writes the instructions from your description. Check that `docs/agents/issue-tracker.md` covers every operation of the [[docs/sdlc/tooling#Tracker contract|tracker contract]], with a fallback for any the tracker lacks. The skill also adds an "Agent skills" block to AGENTS.md.
+Agents reach the tracker by the path you chose in step 2. Run `/setup-matt-pocock-skills`. Its templates for code-host trackers write CLI commands; if your agents reach the tracker another way (for example an MCP server), answer "Other" and describe that path, or rewrite the generated instructions for it. Check that `docs/agents/issue-tracker.md` covers every operation of the [[docs/sdlc/tooling#Tracker contract|tracker contract]] through your access path, with a fallback for any the tracker lacks. The skill also adds an "Agent skills" block to AGENTS.md. Record the tracker, its edition and version, and the access path in the toolchain record.
 
-**Closing tickets on merge.** A separate tracker doesn't see merges, so wire it up now:
+**Closing tickets on merge.** A separate tracker doesn't see merges, so wire it up now. Take the first of these ways the project has ([[docs/sdlc/decisions/0005-tracker-apart-from-code-host|0005]], Decision 4):
 
-1. If the tracker has its own integration with the code host that moves linked tickets on PR events (Plane's GitHub integration is one, on paid plans), use it and leave `tracker-sync` off.
-2. Otherwise configure the seed's `tracker-sync` workflow. In the repository's Actions settings, set the variables `TRACKER_KIND` (for example `plane`) and `TRACKER_PROJECTS` (the ticket key prefixes, for example `PSTORE`), plus the adapter's own: for Plane, the variables `PLANE_BASE_URL` and `PLANE_WORKSPACE_SLUG` and the secret `PLANE_API_KEY`. If the tracker sits behind Cloudflare Access, add the secrets `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` from a service token (both or neither). PRs from forks get no secrets, so the workflow skips them: move their tickets by hand.
-3. Check it: create a test ticket, open a PR whose body says `Closes <ticket>` (it should move to the started state and get a comment), merge it, and confirm the ticket reaches done. Cancel the test ticket afterwards.
+1. **The tracker's own integration with the code host**, if your plan or edition includes one: turn it on.
+2. **A sync job on your CI**, if the CI runs on PR events and can reach the tracker's API: build it in the project to the [[docs/sdlc/tooling#Moving tickets on merge|sync contract]], with tests for each of its examples. Store its settings in the CI's variables and secrets, and list their names in the toolchain record. If the tracker sits behind a login, give the CI a credential for it, or run the job inside the same network.
+3. **An agent step after the merge**, if neither is available: [[docs/sdlc/phases/05-build|Phase 5]] step 8 has the agent move the tickets once you merge.
 
-With a tracker on the code host or the local tracker, leave `TRACKER_KIND` unset: the workflow then never runs.
+Record the way you chose, and why the earlier ones weren't available, in the toolchain record. Then check it: create a test ticket, open a PR whose description says `Closes <ticket>`, merge it, and confirm the ticket reaches done. Cancel the test ticket afterwards.
 
 ### 7. AGENTS.md for this product
 
@@ -163,11 +170,12 @@ Keep it short: pointers to docs, not copies of them. The PRD describes what the 
 | Artifact | Path |
 |---|---|
 | Process (subtree of `sdlc`) | `docs/sdlc/` |
-| Copied seed | `.claude/`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/workflows/tracker-sync.yml`, `.github/scripts/tracker-sync.mjs` |
+| Copied seed | `.claude/`, the PR template where the code host reads it |
 | Agent instructions | [[AGENTS\|AGENTS.md]] |
 | Artifact map | [[docs/README\|docs/README.md]] |
+| Toolchain record | `docs/toolchain.md` |
 | Tracker config | `docs/agents/` (from `/setup-matt-pocock-skills`) |
-| Remote with branch protection | the git host |
+| Remote with branch rules | the code host |
 
 ## Done when
 
@@ -175,10 +183,11 @@ The setup checklist is complete:
 
 - [ ] `docs/sdlc/` added as a subtree of `sdlc` (`git log -1 --grep git-subtree-dir` finds the add commit), rest of the seed copied, remote created
 - [ ] Every required skill is visible in a new session and comes from the expected source
-- [ ] If the host is GitHub: the GitHub MCP server connects in a new session (`/mcp` lists it as connected); and if the tracker is GitHub Issues, `gh` is authenticated
-- [ ] Branch protection is on for `main`, with merge commits allowed and linear history not required
-- [ ] Tracker chosen and configured; `docs/agents/issue-tracker.md` covers the tracker contract
-- [ ] If the tracker is separate: its MCP server connects in a new session, and a merged test PR moved its test ticket to done
+- [ ] The code host meets the process's requirements (step 4), and a new agent session can reach it by the chosen path (for example, reads the repository's open PRs)
+- [ ] Branch rules are on for `main`, with merge commits allowed and linear history not required
+- [ ] Tracker chosen and configured; `docs/agents/issue-tracker.md` covers the tracker contract, and a new agent session can read a ticket through it
+- [ ] If the tracker is separate: a merged test PR moved its test ticket to done, by the way recorded in the toolchain record
+- [ ] `docs/toolchain.md` records the code host, CI, tracker, access paths, close-on-merge way, setting names and pinned versions, and names no secret values
 - [ ] AGENTS.md filled for Phase 0
 - [ ] Hook and permission checks behave as described in step 8
 
@@ -196,11 +205,14 @@ No numbered gate: the setup checklist above is the exit. Phase 1 starts only whe
 | Process copied instead of added as a subtree | `subtree pull` fails with "was never added"; projects' `docs/sdlc/` drift apart | Step 1 uses `git subtree add`; check the add commit is in the log |
 | Folder removed and re-added as a subtree in a repository that already held it | `subtree push` sends product commits and files to `sdlc` | Strip the folder from the unpushed history instead ([[docs/sdlc/decisions/0004-one-process-source-many-projects#Consequences\|0004 › Consequences]]) |
 | Process edited for one product | A `subtree pull` conflicts, or a process doc mentions the product | Product material lives outside `docs/sdlc/`; process edits are lessons for every project |
-| No branch protection | A direct push to `main` skips G5 | Branch protection before the first feature |
+| A platform fact written into the process | A process doc names this project's host, tracker, edition, version or ticket keys, or a step only works on one vendor | Apply the test in [[docs/sdlc/decisions/0006-process-names-needs-project-names-vendors\|0006]]; facts go in `docs/toolchain.md` |
+| Code host picked before checking the requirements | The first push fails on SHA-256, or the host can't allow merge commits on a protected branch | Step 4 checks the requirements first |
+| No branch rules | A direct push to `main` skips G5 | Branch rules before the first feature |
 | Subtree PR squash- or rebase-merged | The next `subtree pull` conflicts across all of `docs/sdlc/`; `subtree push` gives a branch with no history in common with `sdlc`'s `main`; `sdlc` files appear at the repository root | Merge subtree add and pull PRs with a merge commit; don't require linear history on `main` |
-| Tracker chosen by which CLI is installed | Work tracked in one tool, specs and tickets published to another | Step 6: choose by where the team tracks work, then install what that kind needs |
-| Separate tracker not told about merges | Merged PRs, tickets still in progress | Step 6 wires `tracker-sync` (or the tracker's own integration) and checks it with a test PR |
-| Tracker unreachable from CI | The "Tracker sync" check fails with a redirect or a timeout | Step 6: a service token for the tracker's login, or a self-hosted runner |
+| Tracker chosen by which tool is installed | Work tracked in one tool, specs and tickets published to another | Step 6: choose by where the team tracks work, then set up an access path to it |
+| Tracker instructions written for another access path | Agents try CLI commands that aren't installed, or skip the MCP server you set up | Step 6: rewrite `docs/agents/issue-tracker.md` for the chosen path |
+| Separate tracker not told about merges | Merged PRs, tickets still in progress | Step 6 picks a way to close tickets on merge and checks it with a test PR; the weekly review catches drift |
+| Tracker unreachable from CI | The sync job fails with a redirect or a timeout | Step 6: a credential for the tracker's login, or a CI runner inside the tracker's network |
 | Tools installed ahead of their level | Several tools for one job, unclear which one a step uses | Install Level 1 only |
 
 ## Lessons

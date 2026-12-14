@@ -14,7 +14,7 @@ Four things that are easy to confuse. Each solves a different problem, so don't 
 |---|---|---|
 | **Agent** | Who performs the task? | a Claude Code session; a subagent it starts; another harness such as Codex |
 | **Skill** | Which specialised instructions does the agent apply? | `/to-spec`, `tdd`, `/code-review`, Impeccable, Ponytail |
-| **Tool / plugin** | What capability can it invoke? | git, `gh`, the test runner, a browser, Graphify, RTK, an MCP server |
+| **Tool / plugin** | What capability can it invoke? | git, a code host's CLI or MCP server, the test runner, a browser, Graphify, RTK |
 | **Workflow / framework** | In what order is work done, and with which artifacts? | this process; BMAD; Spec Kit; gstack's sprint |
 
 This process is the workflow. It picks one set of skills for each step ([[docs/sdlc/tooling|tooling.md]]) so that no two frameworks compete to own the same step.
@@ -68,7 +68,7 @@ flowchart TB
     OPS -. "Production feedback" .-> YOU
 ```
 
-On GitHub the repository side of this is: issues (tickets) → branches → pull requests → CI → release. With the local tracker, `.scratch/` replaces issues; everything else is the same.
+On the code host the repository side of this is: tickets → branches → pull or merge requests → CI → release. The tickets live in the tracker, which may be the code host, `.scratch/` or a separate tool; everything else is the same. `docs/toolchain.md` names which platforms the project uses.
 
 ## Logical roles
 

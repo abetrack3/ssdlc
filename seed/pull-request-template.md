@@ -1,6 +1,6 @@
 ## Ticket
 
-<!-- The ticket this PR implements, one per PR, as "Closes <ticket>" (e.g. Closes PSTORE-12, Closes #12) so the merge closes it. Write other ticket keys without "Closes". -->
+<!-- The ticket this PR implements, one per PR, as "Closes <ticket>" (e.g. Closes PROJ-12, Closes #12) so the merge closes it. Write other ticket keys without "Closes". -->
 
 Closes 
 

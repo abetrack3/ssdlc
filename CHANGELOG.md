@@ -2,16 +2,32 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
-## 0.7.0: 2026-12-13
+## 0.7.0: 2026-12-14
 
-The tracker can live apart from the code host, and merging a PR closes its tickets either way. Decision [[docs/sdlc/decisions/0005-tracker-apart-from-code-host|0005]] (proposed) compares moving tickets by hand, the tracker's own integration, a bridge service and a CI workflow, and chooses the workflow as the default. The first project tracks work in Plane, which the old Phase 0 had no place for.
+Two proposed decisions. [[docs/sdlc/decisions/0005-tracker-apart-from-code-host|0005]]: the tracker can live apart from the code host, and a merge closes its tickets either way. [[docs/sdlc/decisions/0006-process-names-needs-project-names-vendors|0006]]: the process names what a project needs, and each project names its own code host, CI and tracker in a toolchain record. Phase 0 had only code-host issues and the local tracker, and several docs assumed one code host and one way for agents to reach it.
 
-- **[[docs/sdlc/phases/00-setup|Phase 0]]:** step 6 chooses between three kinds of tracker (on the code host, local, separate) by where the team tracks work, then wires up closing tickets on merge and checks it with a test PR. Step 2 installs the tracker's MCP server for a separate tracker. Step 1 copies the two new seed files (not the tests). The checklist, failure modes and outputs changed to match.
-- **[[docs/sdlc/artifacts|artifacts.md]]:** the repository layout shows `tracker-sync.yml` and `.github/scripts/`.
-- **[[docs/sdlc/tooling|tooling.md]]:** new "Tracker contract" section, the operations every tracker must support, with fallbacks. New rows for the tracker's MCP server and the `tracker-sync` workflow.
-- **[[docs/sdlc/phases/05-build|Phase 5]]** step 7 and the Definition of Done in [[docs/sdlc/gates|gates.md]]: the PR says `Closes <ticket>`, and the ticket is done in the tracker once the PR merges.
-- **Seed files added:** `seed/github/workflows/tracker-sync.yml` and `seed/github/scripts/tracker-sync.mjs`, with a Plane adapter. It reads `Closes` lines from the PR body only, moves tickets forward only, and leaves cancelled tickets alone with a warning in the check's summary. Its actions are pinned to commits. The workflow is off unless the `TRACKER_KIND` repository variable is set, so projects can copy it whatever their tracker. Tests: `node --test docs/sdlc/seed/github/scripts/`.
-- **Seed file changed:** `seed/github/PULL_REQUEST_TEMPLATE.md` asks for `Closes <ticket>` in the Ticket section. Projects copy it, and the two new files, again after pulling.
+- **[[docs/sdlc/phases/00-setup|Phase 0]]:**
+  - Step 1 writes `docs/toolchain.md` and copies the PR template to wherever the code host reads it.
+  - Step 2 sets up one access path for agents to the code host and one to the tracker (an MCP server, a CLI or an API), with no preference between them.
+  - Step 4 checks the code host meets the process's requirements (SHA-256, PRs, branch rules) before choosing it.
+  - Step 5 states the branch rules without one host's settings menus.
+  - Step 6 chooses between three kinds of tracker by where the team tracks work, then picks a way to close tickets on merge (the tracker's integration, a CI sync job built in the project, or an agent step after the merge) and checks it with a test PR.
+  - The checklist, failure modes and outputs changed to match.
+- **[[docs/sdlc/tooling|tooling.md]]:**
+  - New "Chosen per project" section: the jobs each project fills itself, and what each must do.
+  - New "Tracker contract" section, with "Moving tickets on merge": the contract and the test examples for a project's sync job.
+  - Code-host and tracker tools are now options, not adopted tools. The `gh` and GitHub MCP rows and the install list no longer depend on a vendor.
+  - CI dependencies are pinned to immutable references.
+- **[[docs/sdlc/phases/05-build|Phase 5]]:**
+  - Step 7 and the Definition of Done in [[docs/sdlc/gates|gates.md]]: the PR says `Closes <ticket>`, and the ticket is done in the tracker once the PR merges.
+  - Step 8 checks that, and runs the agent step where the project uses one.
+- **[[docs/sdlc/README|README]]:**
+  - Says which tools the process names and which it leaves to projects.
+  - "PR" covers merge requests.
+  - The weekly review checks for merged PRs whose tickets aren't done.
+- **[[docs/sdlc/artifacts|artifacts.md]] and [[docs/sdlc/operating-model|operating-model.md]]:** the toolchain record joins the artifacts kept from Phase 0, and the repository layout and operating model no longer name a code host.
+- **New template:** [[docs/sdlc/templates/toolchain|templates/toolchain.md]].
+- **Seed file moved:** `seed/github/PULL_REQUEST_TEMPLATE.md` is now `seed/pull-request-template.md` and asks for `Closes <ticket>`. Copy it again after pulling, to where the code host reads PR templates, and remove the old copy if the host doesn't read it there.
 
 ## 0.6.1: 2026-12-12
 

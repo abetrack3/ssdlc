@@ -9,6 +9,8 @@ How software gets built here, by one developer working with AI agents. You are t
 
 Everything a new project needs to run the lifecycle is in this folder. If an instruction is missing here, that is a process defect: record it and fix the doc (see [[docs/sdlc/README#Improving the process|Improving the process]]).
 
+The folder names the tools the process is built on (git, Claude Code, Matt Pocock's skills) but not the platforms a project picks for itself: its code host, CI and tracker. For those it states what they must do, and each project records its picks in `docs/toolchain.md` ([[docs/sdlc/decisions/0006-process-names-needs-project-names-vendors|0006]]). "PR" means a pull request or a merge request, whatever the code host calls it.
+
 ## Principles
 
 1. **Approved artifacts are the source of truth.** What is written and approved counts, not what was said in a chat. An agent should be able to open the repo cold and learn what is being built, why, how it is structured, what has been decided, what is in progress, and what "done" means for the current task.
@@ -48,7 +50,7 @@ flowchart TB
 
     subgraph P0["00 SETUP (once per repo)"]
         direction TB
-        S1["Repo, tracker, branch protection"] --> S2["Agent config, hooks, skills verified"]
+        S1["Repo, code host, tracker, branch rules"] --> S2["Agent config, hooks, skills verified"]
     end
 
     subgraph P1["01 DISCOVERY"]
@@ -194,7 +196,7 @@ Triggers are evidence, not feelings. Examples: "two of the last three retros lis
 4. Implement and verify: small increments, tests run on every step.
 5. Review and merge: read the diff, the test evidence and the acceptance-criteria coverage, then merge only after G5.
 
-**Weekly (30 minutes):** review the roadmap (PRD priorities), open questions in artifacts, accepted risks, ADRs that may need revisiting, technical debt, failing or flaky tests, CI health, and how well the AI tooling is working (where did agents waste time this week?). Anything that changes the process goes through [[docs/sdlc/README#Improving the process|Improving the process]].
+**Weekly (30 minutes):** review the roadmap (PRD priorities), open questions in artifacts, accepted risks, ADRs that may need revisiting, technical debt, failing or flaky tests, CI health, merged PRs whose tickets aren't done in the tracker, and how well the AI tooling is working (where did agents waste time this week?). Anything that changes the process goes through [[docs/sdlc/README#Improving the process|Improving the process]].
 
 ## Is the process working?
 
@@ -248,7 +250,7 @@ Each project holds this folder as a git subtree of the `sdlc` repository ([[docs
 Both `main` branches are protected, so every change arrives through a pull request, and nothing here needs a force push.
 
 - **Send an improvement back.** Commit the change to `docs/sdlc/` on its own, with no product files in the same commit. If this project squash-merges its PRs, push before the PR merges, or give the process change a PR of its own. Then run `git subtree push --prefix docs/sdlc sdlc process/<short-name>`, which creates a new branch in `sdlc`, and open a PR there. Merge it with a merge commit. If the pushed branch shares no history with `sdlc`'s `main`, copy the changed files into a clone of `sdlc`, commit them on a `process/<short-name>` branch and open a PR.
-- **Take an update.** Between features, never in the middle of a gate, read the CHANGELOG entries since this project's `version:`. Then, on a branch, run `git subtree pull --prefix docs/sdlc sdlc main --squash` and open a PR. **Merge that PR with a merge commit, never squash or rebase**: subtree finds its last pull through the commit that a squash or rebase throws away ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]], Decision 3). If an entry says a file in `seed/` changed, copy it to the project's `.claude/`, `.github/` or `AGENTS.md`.
+- **Take an update.** Between features, never in the middle of a gate, read the CHANGELOG entries since this project's `version:`. Then, on a branch, run `git subtree pull --prefix docs/sdlc sdlc main --squash` and open a PR. **Merge that PR with a merge commit, never squash or rebase**: subtree finds its last pull through the commit that a squash or rebase throws away ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]], Decision 3). If an entry says a file in `seed/` changed, copy it again to where Phase 0 step 1 put it (`.claude/`, `AGENTS.md`, or the PR template's location in `docs/toolchain.md`).
 - **Never adapt this folder to one product.** Product material lives outside it ([[docs/sdlc/decisions/0001-two-layer-docs|0001]]).
 
 ## Contents
@@ -261,5 +263,5 @@ Both `main` branches are protected, so every change arrives through a pull reque
 - [[docs/sdlc/tooling|tooling.md]]: which tool at which step, every tool considered, context retrieval policy, installs
 - `templates/`: starting points for the hand-written artifacts
 - `decisions/`: why the process is the way it is
-- `seed/`: the files Phase 0 copies to a project's root, stored without their leading dots (`claude/` → `.claude/`, `github/` → `.github/`, plus `AGENTS.md`)
+- `seed/`: the files Phase 0 copies into a project: `claude/` → `.claude/` (stored without the leading dot), `AGENTS.md`, and `pull-request-template.md`, which goes wherever the project's code host reads PR templates
 - [[docs/sdlc/CHANGELOG|CHANGELOG.md]]: process versions
