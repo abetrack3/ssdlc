@@ -70,11 +70,11 @@ Pick the size from the work, not the calendar: start at the lowest level that ho
 1. **Pick the capability**: name its CAP ID and re-read its acceptance criteria, business rules, NFRs and the ADRs in its area.
 2. **Talk it through**: discuss the feature in the conversation. Use `/grill-with-docs` when domain terms shift, or `/grill-me` when they don't. Any question that changes a business rule or NFR goes back to Phase 2 through change control.
 3. **Write the spec**: run `/to-spec`. It publishes the spec to the tracker. Check that the spec cites its CAP/BR/NFR IDs and relevant ADRs, uses glossary terms, and agree the **test seams** it proposes (as few and as high as possible).
-4. **Slice into tickets**: run `/to-tickets`. Each ticket is a tracer bullet (a narrow end-to-end path) with acceptance criteria and blocking edges. Push back on any ticket you couldn't verify on its own. Check every ticket against the [[docs/sdlc/phases/04-planning#Ticket contract|ticket contract]].
+4. **Slice into tickets**: run `/to-tickets`. Each ticket is a slice (a narrow end-to-end path) with acceptance criteria and blocking edges. Push back on any ticket you couldn't verify on its own. Check every ticket against the [[docs/sdlc/phases/04-planning#Ticket contract|ticket contract]].
 5. **Check consistency**: read spec, tickets, PRD and requirements side by side. Every acceptance criterion of the capability is covered by a ticket; no ticket contradicts a business rule, NFR or ADR; nothing in the spec's scope is missing from the tickets, and nothing in the tickets is outside it.
 6. **Gate**: run `/gate 4`.
 
-**First feature only**: ticket 01 is the walking skeleton from the architecture doc (stack setup, test runner, CI, one trivial end-to-end path, deployed to staging). It also turns on required CI checks in branch protection.
+**First feature only**: ticket 01 is the walking skeleton from the architecture doc (stack setup, test runner, CI, one trivial end-to-end path, deployed to staging). It also adds the required CI checks to the branch rules.
 
 ## Feature-level handoffs
 
@@ -123,8 +123,8 @@ A ticket is **ready for development** when every task in it is actionable, order
 
 | Artifact | Where | Produced by |
 |---|---|---|
-| Feature spec | issue tracker (local: `.scratch/<feature>/spec.md`) | `/to-spec` |
-| Tickets | issue tracker (local: `.scratch/<feature>/issues/NN-slug.md`) | `/to-tickets` |
+| Feature spec | tracker (local: `.scratch/<feature>/spec.md`) | `/to-spec` |
+| Tickets | tracker (local: `.scratch/<feature>/issues/NN-slug.md`) | `/to-tickets` |
 
 ## Done when
 

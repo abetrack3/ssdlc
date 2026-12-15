@@ -9,7 +9,9 @@ How software gets built here, by one developer working with AI agents. You are t
 
 Everything a new project needs to run the lifecycle is in this folder. If an instruction is missing here, that is a process defect: record it and fix the doc (see [[docs/sdlc/README#Improving the process|Improving the process]]).
 
-The folder names the tools the process is built on (git, Claude Code, Matt Pocock's skills) but not the platforms a project picks for itself: its code host, CI and tracker. For those it states what they must do, and each project records its picks in `docs/toolchain.md` ([[docs/sdlc/decisions/0006-process-names-needs-project-names-vendors|0006]]). "PR" means a pull request or a merge request, whatever the code host calls it.
+The folder names the tools the process is built on (git, Claude Code, Matt Pocock's skills) but not the platforms a project picks for itself: its code host, CI and tracker. For those it states what they must do, and each project records its picks in `docs/toolchain.md` ([[docs/sdlc/decisions/0006-process-names-needs-project-names-vendors|0006]]).
+
+The words the process uses, such as code host, tracker, ticket, gate and PR, each have one meaning, given in the [[docs/sdlc/glossary|process glossary]]. The product's own words go in the project's `GLOSSARY.md`.
 
 ## Principles
 
@@ -17,7 +19,7 @@ The folder names the tools the process is built on (git, Claude Code, Matt Pococ
 2. **Documentation before implementation.** Agents implement approved requirements, never vague instructions.
 3. **Agents never invent requirements.** When something is ambiguous, they record the ambiguity and ask, instead of silently making a business decision.
 4. **No autonomous architectural change.** Agents may propose a change to architecture, security or data; you approve it.
-5. **Small, independently testable increments.** Thin end-to-end slices (tracer bullets), never a whole module at once.
+5. **Small, independently testable increments.** Thin end-to-end slices, never a whole module at once.
 6. **Every change carries its evidence.** A feature isn't done because it worked in a demo. It is done when tests and checks prove its acceptance criteria.
 7. **Human approval at gates, proportional to risk.** Every phase ends at a gate you approve. Formatting needs no gate; scope, business rules, security boundaries, high-impact data operations and production releases always do.
 8. **Order of investment.** Process first, then artifacts, then agents, then specialist skills, then optimisation. A tool is adopted only when a measured problem asks for it (see [[docs/sdlc/README#Adoption levels|Adoption levels]]).
@@ -261,6 +263,7 @@ Both `main` branches are protected, so every change arrives through a pull reque
 - [[docs/sdlc/gates|gates.md]]: gate flow, checklists, Definition of Ready and Done, change control
 - [[docs/sdlc/decision-rights|decision-rights.md]]: what agents may do alone and what needs you
 - [[docs/sdlc/tooling|tooling.md]]: which tool at which step, every tool considered, context retrieval policy, installs
+- [[docs/sdlc/glossary|glossary.md]]: the process's words, one meaning each, and the words to avoid
 - `templates/`: starting points for the hand-written artifacts
 - `decisions/`: why the process is the way it is
 - `seed/`: the files Phase 0 copies into a project: `claude/` → `.claude/` (stored without the leading dot), `AGENTS.md`, and `pull-request-template.md`, which goes wherever the project's code host reads PR templates

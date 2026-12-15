@@ -21,7 +21,7 @@ Every later phase assumes these pieces exist. A missing tracker means `/to-spec`
 
 | Role | Does |
 |---|---|
-| You | Decide tracker and hosting; install user-level skills and tools; create the remote and branch protection |
+| You | Decide tracker and hosting; install user-level skills and tools; create the remote and branch rules |
 | Release engineer (agent) | Adds the process, copies the rest of the seed, writes config, runs the verification checks, reports what is missing |
 
 ## Steps

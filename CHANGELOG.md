@@ -23,9 +23,10 @@ Two proposed decisions. [[docs/sdlc/decisions/0005-tracker-apart-from-code-host|
   - Step 8 checks that, and runs the agent step where the project uses one.
 - **[[docs/sdlc/README|README]]:**
   - Says which tools the process names and which it leaves to projects.
-  - "PR" covers merge requests.
+  - "PR" covers merge requests, and the README points to the new process glossary.
   - The weekly review checks for merged PRs whose tickets aren't done.
 - **[[docs/sdlc/artifacts|artifacts.md]] and [[docs/sdlc/operating-model|operating-model.md]]:** the toolchain record joins the artifacts kept from Phase 0, and the repository layout and operating model no longer name a code host.
+- **New [[docs/sdlc/glossary|glossary.md]]:** the process's own words (code host, tracker, ticket, gate, PR and others), one meaning each, with the words to avoid. It is separate from each project's `GLOSSARY.md`, which holds the product's words. Docs now say "tracker" for "issue tracker", "slice" for "tracer bullet", and "branch rules" for "branch protection".
 - **New template:** [[docs/sdlc/templates/toolchain|templates/toolchain.md]].
 - **Seed file moved:** `seed/github/PULL_REQUEST_TEMPLATE.md` is now `seed/pull-request-template.md` and asks for `Closes <ticket>`. Copy it again after pulling, to where the code host reads PR templates, and remove the old copy if the host doesn't read it there.
 

@@ -321,7 +321,7 @@ The project's tests cover at least these examples:
 Following these keeps the process and the tools from pulling in different directions:
 
 - [[GLOSSARY|GLOSSARY.md]] at the repo root; ADRs in `docs/adr/NNNN-slug.md`. Both are created lazily, when the first term or decision is resolved.
-- Specs and tickets live in the issue tracker, which may be on the code host, local, or a separate tool ([[docs/sdlc/tooling#Tracker contract|Tracker contract]]). The tracker's own settings, as `/setup-matt-pocock-skills` writes them, are in `docs/agents/`; which tracker it is, and how it is wired up, is in `docs/toolchain.md`. With the local tracker that means `.scratch/<feature>/spec.md` and `.scratch/<feature>/issues/NN-slug.md`, **committed to git**: they are artifacts, not scratch.
+- Specs and tickets live in the tracker, which may be on the code host, local, or a separate tool ([[docs/sdlc/tooling#Tracker contract|Tracker contract]]). The tracker's own settings, as `/setup-matt-pocock-skills` writes them, are in `docs/agents/`; which tracker it is, and how it is wired up, is in `docs/toolchain.md`. With the local tracker that means `.scratch/<feature>/spec.md` and `.scratch/<feature>/issues/NN-slug.md`, **committed to git**: they are artifacts, not scratch.
 
 ## Hidden in this repo
 

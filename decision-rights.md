@@ -6,7 +6,7 @@ maturity: draft
 
 What an agent may do on its own, and what needs you. Don't give every agent the same permissions: a developer agent must not be able to reinterpret an approved requirement because another way is easier to build.
 
-The "Enforced by" column says what actually holds the line. A rule enforced only by an instruction is weaker than one enforced by a hook, permission or branch protection, so promote a rule to a hook when it gets broken.
+The "Enforced by" column says what actually holds the line. A rule enforced only by an instruction is weaker than one enforced by a hook, permission or the code host's branch rules, so promote a rule to a hook when it gets broken.
 
 | Decision / action | Agent | You | Enforced by |
 |---|---|---|---|
@@ -26,8 +26,8 @@ The "Enforced by" column says what actually holds the line. A rule enforced only
 | Commit to a feature branch | does it | — | — |
 | `git push` | asks | approve each time | permission `ask` |
 | Force push, `reset --hard`, `git clean`, `rm -rf` | not allowed | run it yourself if truly needed | permission `deny` |
-| Push directly to `main` | not allowed | — | branch protection |
-| Merge a PR | recommends | merges | you; branch protection requires a PR and green CI |
+| Push directly to `main` | not allowed | — | branch rules |
+| Merge a PR | recommends | merges | you; branch rules require a PR and green CI |
 | Deploy to staging or preview | automated after merge and green CI | set the policy | CI configuration |
 | Deploy to production | prepares, may automate after approval | approve each release | gate G6 |
 | Change product direction or priorities | recommends | decides | gate G1, PRD approval |
