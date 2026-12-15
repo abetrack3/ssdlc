@@ -97,7 +97,7 @@ A responsibility an **agent** plays for a while, such as planner or reviewer ([[
 
 **Planning flow**:
 The one chain of **skills** that turns an idea into merged code: `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` → `/code-review` ([[docs/sdlc/decisions/0002-one-planning-spine|0002]]).
-_Avoid_: planning spine, pipeline
+_Avoid_: planning spine, pipeline (that word means **CI**)
 
 ## Artifacts
 
@@ -177,8 +177,8 @@ The **code host**'s settings that stop direct and force pushes to the **default 
 _Avoid_: a host's own name for them, such as branch protection or rulesets
 
 **CI**:
-The system that runs the **project**'s checks on every **PR** and reports the result back to it. It may run on the **code host** or apart from it.
-_Avoid_: a vendor's name (a pipeline is one set of jobs CI runs, not CI itself)
+The system that runs the **project**'s checks on every **PR** and reports the result back to it. It may run on the **code host** or apart from it. "Pipeline" means the same and may be used, but prefer CI.
+_Avoid_: a vendor's name
 
 **Tracker**:
 Where the **project**'s **specs** and **tickets** live. It is one of three **tracker kinds**.
