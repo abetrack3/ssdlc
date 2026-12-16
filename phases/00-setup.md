@@ -136,7 +136,7 @@ Fill in the parts that are known now, and leave the rest marked "decided at G3":
 
 - One line on the product (or "defined by Discovery").
 - Pointers to the process and the artifact map.
-- The working rules (unchanged from the seed).
+- The working rules, the Git and PR policy and the list of what is prohibited without approval (all unchanged from the seed).
 - Commands: "none yet; the stack ADR decides them".
 
 ### 8. Verify the guardrails

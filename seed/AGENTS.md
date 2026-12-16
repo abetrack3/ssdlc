@@ -16,6 +16,24 @@ The product is described in [[README|README.md]] and, once Discovery has run, [[
 - **Process lesson**: when a gate, retro or friction shows the process itself is wrong, propose an edit to `docs/sdlc/` with a [[docs/sdlc/CHANGELOG|CHANGELOG.md]] entry, rather than working around it.
 - **Teach as you go**: the user is learning this process. When doing a phase step, say in a sentence why the step exists.
 
+## Git and PR policy
+
+- **Branches**: never commit to `main`. A ticket gets its own branch, `feat/<NN>-<slug>`; a process change gets `process/<short-name>`; other work gets a prefix that says what it is, such as `chore/` or `docs/`.
+- **One ticket per PR.** The PR uses the template (its location is in `docs/toolchain.md`), and its Ticket section says `Closes <ticket>` so the merge closes the ticket.
+- **Process commits stand alone**: a commit that touches `docs/sdlc/` touches nothing else.
+- **Pushing**: ask before every push. Never force-push.
+- **Merging**: the user merges; agents recommend. PRs that add, pull or change `docs/sdlc/` merge with a merge commit. Feature PRs may be squash-merged.
+
+## Prohibited without approval
+
+Propose these and wait for the user's OK ([[docs/sdlc/decision-rights|docs/sdlc/decision-rights.md]]):
+
+- Changing an approved artifact.
+- Changing authentication, authorisation or the security model.
+- A destructive data migration (drop, rewrite, backfill).
+- Changing CI workflows, hooks, permissions or `.claude/` config.
+- Adding a runtime dependency, or installing a tool or skill.
+
 ## Commands
 
 None yet. The stack ADR (Gate 3) decides them; add test, lint and typecheck commands here then.
