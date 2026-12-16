@@ -15,6 +15,7 @@ The decisions made here are the ones that are expensive to reverse. Recording th
 ## Entry criteria
 
 - Approved PRD and requirements (G2).
+- The [[docs/sdlc/templates/carry-forward|carry-forward notes]] under Phase 3 (`docs/product/carry-forward.md`), if any.
 
 ## Roles
 
@@ -70,7 +71,7 @@ flowchart TB
     G3 -->|"Approve"| OUT
 ```
 
-1. **Context and components**: write [[docs/architecture|docs/architecture.md]] from [[docs/sdlc/templates/architecture|../templates/architecture.md]]. Start with a context diagram (the system, its users and external systems: C4 level 1) and a container diagram (deployable parts and data stores: C4 level 2), in Mermaid.
+1. **Context and components**: write [[docs/architecture|docs/architecture.md]] from [[docs/sdlc/templates/architecture|../templates/architecture.md]]. Start with a context diagram (the system, its users and external systems: C4 level 1) and a container diagram (deployable parts and data stores: C4 level 2), in Mermaid. Read the carry-forward notes under Phase 3 first: each one is taken up in the architecture, an ADR, the UX flows or the test strategy, with where it went, or is dropped with your OK.
 2. **Record the decisions**: write ADRs in `docs/adr/` through the `domain-modeling` skill for each decision that is hard to reverse, surprising without context, and a real trade-off. The stack choice always qualifies (see [[docs/sdlc/phases/03-design#Choosing the stack|Choosing the stack]]). Typical others: database, monolith vs services, authentication approach, payment or other critical integrations, hosting.
 3. **Data model and interfaces**: main entities with relationships (an ER diagram in Mermaid), where each is stored, and which business rules constrain them. Interfaces as contracts: API resources and their shapes, events, file formats, integrations with externals.
 4. **Threat list**: walk every boundary in the context diagram with STRIDE (spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege). For each real threat note the asset, the boundary and the mitigation. Anything touching authentication, personal data or payments is always listed.
@@ -106,7 +107,7 @@ Next consumers: the planner (Phase 4), the developer and reviewer (Phase 5), the
 
 ## Done when
 
-Every NFR maps to a design element, the stack ADR is accepted, the threat list covers every boundary, every Must capability has a user flow, the test strategy and `CODING_STANDARDS.md` exist, the walking skeleton is described, Gate 3 is approved, and AGENTS.md has the stack commands.
+Every NFR maps to a design element, the stack ADR is accepted, the threat list covers every boundary, every Must capability has a user flow, the test strategy and `CODING_STANDARDS.md` exist, the walking skeleton is described, every carry-forward note under Phase 3 is taken up or dropped, Gate 3 is approved, and AGENTS.md has the stack commands.
 
 ## Gate
 

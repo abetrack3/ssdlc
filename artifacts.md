@@ -24,6 +24,7 @@ flowchart TB
     subgraph BUS["Business: why"]
         BRIEF["Product brief<br/>docs/product/brief.md<br/>(lean BRD + vision)"]
         GLOS["Glossary<br/>GLOSSARY.md"]
+        CFN["Carry-forward notes<br/>docs/product/carry-forward.md<br/>(raw input, never approved)"]
     end
 
     subgraph PROD["Product: what"]
@@ -61,6 +62,9 @@ flowchart TB
     B --> BRIEF
     BRIEF --> GLOS
     BRIEF --> PRD
+    CFN -. "Phase 2 notes" .-> PRD
+    CFN -. "Phase 3 notes" .-> ARCH
+    CFN -. "Phase 4 notes" .-> SPEC
     PRD --> REQ
     PRD --> UX
     REQ --> ARCH
@@ -126,7 +130,8 @@ The standard document types, what each answers, and how this process covers it. 
 |---|---|---|
 | Toolchain record | Code host, CI, tracker, how agents reach them, how merges close tickets, setting names, pinned versions | 0 |
 | Product brief | Vision, problem, users, objectives, scope, success metrics | 1 |
-| Glossary | Resolved domain terms | 1 onwards |
+| Glossary | Resolved domain terms. Approved at G1; new terms may be added after that, but changing an approved meaning needs your OK | 1 onwards |
+| Carry-forward notes | Detail heard before the phase that needs it, until that phase takes it up. Never approved | 1 onwards, when early detail comes up |
 | PRD | Capabilities, stories, priorities, acceptance criteria | 2 |
 | Requirements | Business rules, NFRs with targets, constraints, interfaces: the lightweight SRS | 2 |
 | Architecture and ADRs | System shape, data, interfaces, threats, decisions with reasons | 3 |
@@ -155,6 +160,7 @@ Every artifact has a producer, a next reader, and an approver. Roles are logical
 | Artifact | Produced by (role) | Next consumer | Approved at |
 |---|---|---|---|
 | Brief, glossary | Business analyst | Product manager, architect | G1 |
+| Carry-forward notes | Whoever hears the detail (usually the business analyst) | The phase each note is filed under | never; G2–G4 check each note is taken up or dropped |
 | PRD | Product manager | Architect, UX designer, planner | G2 |
 | Requirements | Product manager, architect | Architect, QA, security reviewer | G2 |
 | Architecture | Architect | Planner, developer, security reviewer, DevOps | G3 |
@@ -209,6 +215,7 @@ project/
 │   ├── sdlc/                      this process (project-agnostic)
 │   ├── product/
 │   │   ├── brief.md               Phase 1
+│   │   ├── carry-forward.md       Phase 1 onwards, when early detail comes up
 │   │   ├── prd.md                 Phase 2
 │   │   ├── requirements.md        Phase 2
 │   │   └── ux-flows.md            Phase 3

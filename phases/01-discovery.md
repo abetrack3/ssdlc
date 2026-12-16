@@ -31,6 +31,7 @@ flowchart TB
     IN["Idea, notes, examples"]
     Q["1. Grill the idea<br/>/grill-with-docs<br/>(discovery questions below)"]
     GL["Glossary terms written<br/>as they settle"]
+    CF["Detail for later phases<br/>to carry-forward notes"]
     RS{"2. Facts you can't answer<br/>from experience?"}
     RES["/research: cited notes"]
     BR["3. Draft the brief<br/>from templates/brief.md"]
@@ -38,6 +39,7 @@ flowchart TB
     G1{"4. /gate 1"}
     OUT(["Approved brief and glossary:<br/>Phase 2"])
     IN --> Q --> GL
+    Q --> CF
     Q --> RS
     RS -->|"Yes"| RES --> BR
     RS -->|"No"| BR
@@ -46,9 +48,10 @@ flowchart TB
     G1 -->|"Approve"| OUT
 ```
 
-1. **Grill the idea**: run `/grill-with-docs`. It interviews you relentlessly and writes resolved terms into [[GLOSSARY|GLOSSARY.md]] as they settle. Work through the discovery questions below. Answer from what you know; say "don't know" rather than guess.
+1. **Grill the idea**: run `/grill-with-docs`. It interviews you relentlessly and writes resolved terms into [[GLOSSARY|GLOSSARY.md]] as they settle. Give the glossary the same frontmatter as the brief (`status: draft`, `approved:`) when it is first created, so Gate 1 can approve it. Work through the discovery questions below. Answer from what you know; say "don't know" rather than guess.
+   People rarely know which detail belongs to which phase, so the grilling will turn up rules, behaviours, interface ideas and technical preferences early. Don't steer the user away from them and don't let them swell the brief: write each one into `docs/product/carry-forward.md` (from [[docs/sdlc/templates/carry-forward|../templates/carry-forward.md]]) under the phase that needs it, close to the user's words.
 2. **Research the gaps** (optional): for facts you can't answer from experience (market, domain rules, regulation, competitors), use `/research` and cite the sources in the brief.
-3. **Draft the brief**: write [[docs/product/brief|docs/product/brief.md]] from [[docs/sdlc/templates/brief|../templates/brief.md]], using only what the grilling settled. Anything unsettled goes under "Open questions", not into confident-sounding prose.
+3. **Draft the brief**: write [[docs/product/brief|docs/product/brief.md]] from [[docs/sdlc/templates/brief|../templates/brief.md]], using only what the grilling settled. Keep Scope at headline level: detail goes to the carry-forward notes. Anything unsettled goes under "Open questions", not into confident-sounding prose.
 4. **Gate**: run `/gate 1` and decide.
 
 ## Discovery questions
@@ -76,6 +79,7 @@ A lean MVP is the default ambition unless you have a reason otherwise. For quest
 |---|---|---|
 | Product brief (lean BRD, vision, success metrics) | [[docs/product/brief\|docs/product/brief.md]] | [[docs/sdlc/templates/brief\|brief.md]] |
 | Glossary | [[GLOSSARY\|GLOSSARY.md]] (repo root) | written by `/grill-with-docs` |
+| Carry-forward notes (when early detail came up) | `docs/product/carry-forward.md` | [[docs/sdlc/templates/carry-forward\|carry-forward.md]] |
 | Research notes (optional) | `docs/research/<topic>.md` | written by `/research` |
 
 Next consumer: the product manager role in Phase 2 ([[docs/sdlc/artifacts#Producers and consumers|artifacts.md]]).
@@ -96,6 +100,7 @@ The Problem, Users and Success metrics sections contain no placeholders, every o
 | Everyone is the user | "Users: anyone who…" | Picture one person; add secondary users only after |
 | Unmeasurable success | "Users love it" | Each metric has a number and a source |
 | Confident guesses | Prose that sounds settled but was never decided | Unsettled items go to Open questions |
+| Detail too early | The brief's Scope holds rules, edge cases or interface ideas, kept there so they aren't lost | Move them to the carry-forward notes for the phase that needs them |
 | Process before product | Days on tooling while the brief is empty | [[docs/sdlc/README#Two projects, one priority\|Two projects]] rule |
 
 ## Lessons

@@ -29,7 +29,7 @@ approved:
 
 ## Scope
 
-**In:** {the capabilities or areas this product covers, at headline level}
+**In:** {the capabilities or areas this product covers, at headline level. Rules, behaviours and interface ideas go to the carry-forward notes, not here.}
 
 **Out:** {what it deliberately won't do, at least in the first version}
 
