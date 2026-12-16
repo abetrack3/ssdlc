@@ -4,7 +4,7 @@ Versioning: while the version is `0.x`, every change bumps the minor or patch nu
 
 ## 0.7.0: 2026-12-14
 
-Two proposed decisions. [[docs/sdlc/decisions/0005-tracker-apart-from-code-host|0005]]: the tracker can live apart from the code host, and a merge closes its tickets either way. [[docs/sdlc/decisions/0006-process-names-needs-project-names-vendors|0006]]: the process names what a project needs, and each project names its own code host, CI and tracker in a toolchain record. Phase 0 had only code-host issues and the local tracker, and several docs assumed one code host and one way for agents to reach it.
+Two decisions, both accepted. [[docs/sdlc/decisions/0005-tracker-apart-from-code-host|0005]]: the tracker can live apart from the code host, and a merge closes its tickets either way. [[docs/sdlc/decisions/0006-process-names-needs-project-names-vendors|0006]]: the process names what a project needs, and each project names its own code host, CI and tracker in a toolchain record. Phase 0 had only code-host issues and the local tracker, and several docs assumed one code host and one way for agents to reach it.
 
 - **[[docs/sdlc/phases/00-setup|Phase 0]]:**
   - Step 1 writes `docs/toolchain.md` and copies the PR template to wherever the code host reads it.

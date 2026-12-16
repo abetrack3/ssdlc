@@ -1,6 +1,6 @@
 ---
 date: 2026-12-14
-status: proposed
+status: accepted
 ---
 
 # 0006: The process names what a project needs; the project names the vendor

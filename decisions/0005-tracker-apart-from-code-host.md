@@ -1,6 +1,6 @@
 ---
 date: 2026-12-13
-status: proposed
+status: accepted
 ---
 
 # 0005: The tracker can live apart from the code host, and a merge closes its tickets either way
