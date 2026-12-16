@@ -4,8 +4,8 @@ The product is described in [[README|README.md]] and, once Discovery has run, [[
 
 ## Two layers
 
-- **Process**: `docs/sdlc/` describes how software is built here. It stays project-agnostic so it can seed the next project. Start at [[docs/sdlc/README|docs/sdlc/README.md]].
-- **Product artifacts**: everything else (`docs/product/`, [[docs/architecture|docs/architecture.md]], `docs/adr/`, [[GLOSSARY|GLOSSARY.md]], the issue tracker). Map: [[docs/README|docs/README.md]].
+- **Process**: `docs/sdlc/` describes how software is built here. It stays project-agnostic so it can seed the next project. Start at [[docs/sdlc/README|docs/sdlc/README.md]]. Its words (code host, tracker, ticket, gate…) are defined in [[docs/sdlc/glossary|docs/sdlc/glossary.md]].
+- **Product artifacts**: everything else (`docs/product/`, [[docs/architecture|docs/architecture.md]], `docs/adr/`, [[GLOSSARY|GLOSSARY.md]], the tracker). Map: [[docs/README|docs/README.md]].
 
 ## Working rules
 

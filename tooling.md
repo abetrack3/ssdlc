@@ -82,6 +82,7 @@ flowchart TB
 
 | Phase / step | Tool | Kind |
 |---|---|---|
+| 0 Code host, CI, tracker and how agents reach them | the project's choice, against the requirements in [[docs/sdlc/tooling#Chosen per project\|Chosen per project]]; recorded in `docs/toolchain.md` | project choice |
 | 0 Tracker and agent-skill setup | `/setup-matt-pocock-skills` | user skill |
 | 0 Git safety | permissions in `.claude/settings.json`; `git-guardrails-claude-code` if more is needed | project config / user skill |
 | 1 Grill the idea, build the glossary | `/grill-with-docs` (`grilling` + `domain-modeling`) | user skill |
@@ -123,9 +124,22 @@ The minimum viable agentic SDLC, which is Level 1:
 | Quality | test-first, CI, PRs, `/code-review`, human approval at gates |
 | Optimisation | none until measured |
 
+## Chosen per project
+
+Some jobs depend on where a team already works, so each project fills them itself in Phase 0 and records its pick in `docs/toolchain.md` ([[docs/sdlc/decisions/0006-process-names-needs-project-names-vendors|0006]]). The process names only what each must do.
+
+| Job | Must | Recorded in |
+|---|---|---|
+| Code host | SHA-256 repositories; pull or merge requests; branch rules that block direct and force pushes, allow merge commits and don't require linear history ([[docs/sdlc/phases/00-setup\|Phase 0]] steps 4–5) | toolchain record |
+| CI | Runs the checks the test strategy names on every PR, and reports back to the PR | toolchain record; its jobs in the test strategy |
+| Tracker | Supports the [[docs/sdlc/tooling#Tracker contract\|tracker contract]], with fallbacks where it lacks an operation | toolchain record; `docs/agents/issue-tracker.md` |
+| Agents' access to the code host and tracker | An MCP server, a CLI or an API, whichever the project prefers. Its credential is limited to the project, and merging stays out of the agent's reach | toolchain record; `docs/agents/` |
+| Closing tickets on merge | One of the ways in [[docs/sdlc/decisions/0005-tracker-apart-from-code-host\|0005]], Decision 4 | toolchain record |
+| Deployment target and stack | Decided at G3 | ADRs, architecture |
+
 ## Every tool considered
 
-Status as of process version 0.4.0. "Adopted" tools are part of Level 1. Candidates name their level and the trigger that would bring them in. The comparison behind these verdicts is [[docs/sdlc/decisions/0003-tool-choice-full-comparison|decision 0003]].
+Status as of process version 0.7.0. "Adopted" tools are part of Level 1. Candidates name their level and the trigger that would bring them in. The comparison behind these verdicts is [[docs/sdlc/decisions/0003-tool-choice-full-comparison|decision 0003]].
 
 | Tool | What it is | Where it fits | Status | Why / adopt when |
 |---|---|---|---|---|
@@ -135,8 +149,9 @@ Status as of process version 0.4.0. "Adopted" tools are part of Level 1. Candida
 | `/research` | Primary-source research into a Markdown file | Phases 1–3 | **Adopted, L1** | Facts you can't answer from experience |
 | `/security-review` (Claude Code built-in) | Security review of pending changes | Phase 5 (G5), Phase 6 | **Adopted, L1, conditional** | Required at G5 for changes touching auth, personal data, payments, secrets or an external boundary |
 | ripgrep, Grep, Glob, IDE navigation | Exact search and symbol lookup | All | **Adopted, L1** | The first step of the context retrieval policy |
-| GitHub MCP server (`github/github-mcp-server`) | GitHub's MCP server: issues, pull requests, repositories, Actions | Phases 0, 4–6 | **Adopted, L1, when the remote is GitHub** | Agents work with GitHub without a CLI. Use a fine-grained token limited to the project's repositories, and keep merging with you: deny its merge tool in settings |
-| GitHub CLI (`gh`) | GitHub's command-line client | Phases 0, 4–5 | **Adopted, L1, only with GitHub Issues as the tracker** | The tracker instructions from `/setup-matt-pocock-skills` call `gh` to create, link and close issues. Not needed with the local tracker |
+| A code host's MCP server (for example `github/github-mcp-server`) | The host's own MCP server: issues, PRs, repositories, CI runs | Phases 0, 4–6 | **Option for agents' access to the code host** ([[docs/sdlc/tooling#Chosen per project\|chosen per project]]) | Works without a CLI install. Use a fine-grained token limited to the project's repositories, and deny its merge tool in the agent's settings |
+| A code host's CLI (for example `gh`, `glab`) | The host's command-line client | Phases 0, 4–5 | **Option for agents' access to the code host** | `/setup-matt-pocock-skills` writes CLI commands for code-host trackers; with another access path, rewrite those instructions. Deny its merge command in the agent's permissions |
+| A tracker's MCP server, CLI or API | The tracker's own interface: tickets, labels, states, comments | Phases 0, 4–5 | **Option for agents' access to a separate tracker** | How agents run the [[docs/sdlc/tooling#Tracker contract\|tracker contract]] when the tracker isn't on the code host ([[docs/sdlc/decisions/0005-tracker-apart-from-code-host\|0005]]). Use a key limited to the project |
 | Spec Kit (`github/spec-kit`, `specify` CLI) | Spec-driven development toolkit: constitution → specify → clarify → plan → tasks → analyze → implement | Phases 4–5 | Not adopted; one idea borrowed | It is a second complete feature flow, with 4–6 documents per feature in `specs/`, competing with `/to-spec` and `/to-tickets`. Borrowed: its `analyze` step (cross-artifact consistency) is now a G4 checklist item; its constitution is covered by AGENTS.md and this folder |
 | BMAD Method (v7) | Full AI SDLC framework: personas (analyst, PM, PO, UX, architect, developer), a ticket tree (program → initiative → epic → story), spec-driven at every level | Phases 1–6 | Not adopted; ideas borrowed | Requires a `_bmad/` project install and replaces the artifact model with its own ticket tree and templates: a second source of truth. Borrowed: logical roles ([[docs/sdlc/operating-model\|operating-model.md]]), "start at the lowest level that holds the work", and its Ready-for-Development standard (in the ticket contract). Revisit for a portfolio of several products or a team |
 | gstack (`garrytan/gstack`) | Sprint skills: `/office-hours`, `/autoplan`, plan reviews, `/review`, `/qa` (real browser), `/gstack-ship` | Phases 5–6 | Candidate, L3 | Strongest at review and browser QA; the vendor's own evals report its review panel catching more planted bugs than a single read at about 2.4× the cost, with caveats. Adopt `/qa` when a web UI exists and staging acceptance in Phase 6 is repeatedly done by hand; adopt `/review` as a second lens when retros show `/code-review` missing defects. Its full install (`./setup`) writes global hooks into `~/.claude/settings.json`; read its SECURITY notes first. Its planning skills overlap the planning flow and stay unused |
@@ -243,14 +258,58 @@ User-level skills that this process assumes. They must be visible to the agent h
 - **Other**: `unlazy`, `research`
 - **Built into Claude Code**: plan mode, `/security-review`
 - **Tools**: `git`, `node` (runs the project hook)
-- **When the remote is GitHub**: the GitHub MCP server, for agents' issue, PR and repository work. Branch protection is set in the repository's web settings.
-- **When the tracker is GitHub Issues**: `gh` as well, authenticated. The tracker instructions that `/setup-matt-pocock-skills` writes call `gh` commands. With the local tracker (`.scratch/`), `gh` isn't needed
+- **Chosen per project**: one access path for agents to the code host and one to the tracker (an MCP server, a CLI or an API), as in [[docs/sdlc/phases/00-setup|Phase 0]] steps 2 and 6. With the local tracker (`.scratch/`), the tracker needs none
 
 Once per new repo, run `/setup-matt-pocock-skills`. It records the tracker choice in `docs/agents/` and adds an "Agent skills" block to [[AGENTS|AGENTS.md]].
 
+## Tracker contract
+
+The planning flow uses these operations, whichever tracker holds the tickets ([[docs/sdlc/decisions/0005-tracker-apart-from-code-host|0005]]). `docs/agents/issue-tracker.md` records how the project does each one; where the tracker lacks one, it names the fallback.
+
+| Operation | Used by | Typical fallback |
+|---|---|---|
+| Create and read a ticket | `/to-spec`, `/to-tickets`, `/implement`, `/triage` | — (required) |
+| A spec with its tickets as children | `/to-spec`, `/to-tickets` | `Part of <spec>` at the top of each ticket |
+| Blocking between tickets | `/to-tickets`, `/wayfinder`, Definition of Ready | `Blocked by: <ticket>, <ticket>` at the top of the ticket |
+| The five triage labels | `/triage` | A `Status:` line (local tracker) |
+| States from backlog to done | `/triage`, `/wayfinder`, Phase 5 | A `Status:` line (local tracker) |
+| Comments | `/triage`, `/wayfinder` | A `## Comments` section in the ticket |
+| Move to done when the PR merges | Phase 5, Definition of Done | The code host closes its own issues; the local tracker's PR sets `Status:` itself; a separate tracker uses one of the ways in [[docs/sdlc/decisions/0005-tracker-apart-from-code-host\|0005]], Decision 4 |
+
+Every PR names the tickets it finishes with a closing keyword in its description, one per line: `Closes PROJ-12`, `Closes #12`. Any other ticket key in a PR is a mention.
+
+### Moving tickets on merge
+
+The contract a project's sync job follows when it uses a CI job to close tickets on a separate tracker ([[docs/sdlc/decisions/0005-tracker-apart-from-code-host|0005]], Decision 5). The job, its code and its tests live in the project; its settings and pinned versions are listed in `docs/toolchain.md`.
+
+- **Off until configured.** The job does nothing unless the project has set it up, so copying CI config around never moves tickets by accident.
+- **Keys come from the PR description only**, not its title or commits, and only for the project's own key prefixes. HTML comments, code blocks and inline code don't count.
+- **Closing keywords:** `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves`, `resolved`, in any case, followed by one or more keys. Every other key is a mention. A key that is both is closing.
+- **Moves go forward only**, to the first state of the target group (by the tracker's own order). A ticket already at or past the target only gets a comment.
+- **A cancelled ticket is left exactly as it is**: no move, no comment, and a warning in the job's summary: "`<key>` is `<state>`; left alone. Reopen it if this work is back on."
+- **Every ticket named gets a comment** linking the PR and saying what happened. Text taken from the PR (title, branch names) is escaped.
+- **Failures:** a closing ticket the job can't read or update fails the job. A mention it can't update is a warning. Settings missing or half-set (for example one of a pair of credentials) fail before any call.
+- **PRs the CI gives no secrets to** (often PRs from forks) are skipped.
+
+The project's tests cover at least these examples:
+
+| PR description | Event | Result |
+|---|---|---|
+| `Closes PROJ-1, PROJ-2`<br/>`fixes: [PROJ-4]`<br/>`Relates to PROJ-9` | opened for review | PROJ-1, 2 and 4 move to started; PROJ-9 gets a comment |
+| `Closes PROJ-1` | opened as a draft | nothing, until it is marked ready for review |
+| `Closes PROJ-1`<br/>`See PROJ-2` | merged into the default branch | PROJ-1 moves to completed; PROJ-2 gets a comment |
+| `Closes PROJ-1` | merged into another branch, or closed without merging | comments only |
+| (empty; title "Fix PROJ-3 crash") | merged | nothing: titles don't count |
+| `<!-- e.g. Closes PROJ-7 -->`, a code block with `Closes PROJ-8`, `` `Closes PROJ-9` ``, `SHA-256`, `Closes OTHER-3` | any | nothing |
+| `Closes PROJ-1`, ticket already done or further along | opened for review | comment only, no move |
+| `Closes PROJ-1`, ticket cancelled | merged | no move, no comment, a warning; the job passes |
+| `Closes PROJ-404` (doesn't exist), `See PROJ-405` (doesn't exist) | merged | the job fails for PROJ-404; PROJ-405 is a warning |
+| any | another event (for example new commits pushed) | nothing |
+
 ## Installing and trusting tools
 
-- Install from the official source only (the tool's own repository or registry), and pin the version you evaluated. Record it in the process decision that adopts the tool.
+- Install from the official source only (the tool's own repository or registry), and pin the version you evaluated. Record it in the process decision that adopts the tool, or, for a tool the project chose, in `docs/toolchain.md`.
+- Pin third-party pieces of CI (actions, images, shared pipeline includes) to an immutable reference, such as a commit or digest, not a moving tag. Update them on purpose and record the new version in `docs/toolchain.md`.
 - Read a skill's SKILL.md and any scripts or hooks it installs before first use. Treat skills from small communities as experimental.
 - Check what an installer changes outside the repo (global settings, hooks, telemetry) and opt out of what you don't need.
 - Keep secrets out of prompts, indexes and tool configs. Prefer local-first tools; a remote embedding or proxy sends code to a third party, which needs an explicit decision.
@@ -262,7 +321,7 @@ Once per new repo, run `/setup-matt-pocock-skills`. It records the tracker choic
 Following these keeps the process and the tools from pulling in different directions:
 
 - [[GLOSSARY|GLOSSARY.md]] at the repo root; ADRs in `docs/adr/NNNN-slug.md`. Both are created lazily, when the first term or decision is resolved.
-- Specs and tickets live in the issue tracker. With the local tracker that means `.scratch/<feature>/spec.md` and `.scratch/<feature>/issues/NN-slug.md`, **committed to git**: they are artifacts, not scratch.
+- Specs and tickets live in the tracker, which may be on the code host, local, or a separate tool ([[docs/sdlc/tooling#Tracker contract|Tracker contract]]). The tracker's own settings, as `/setup-matt-pocock-skills` writes them, are in `docs/agents/`; which tracker it is, and how it is wired up, is in `docs/toolchain.md`. With the local tracker that means `.scratch/<feature>/spec.md` and `.scratch/<feature>/issues/NN-slug.md`, **committed to git**: they are artifacts, not scratch.
 
 ## Hidden in this repo
 

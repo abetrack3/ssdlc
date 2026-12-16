@@ -149,7 +149,7 @@ Evidence: the release record `docs/releases/vX.Y.Z.md` (from [[docs/sdlc/templat
 - Tests, typecheck and lint pass locally and in CI.
 - `/code-review` ran and its findings are fixed or accepted; `/security-review` ran if required by G5.
 - Docs, AGENTS.md commands and runbooks are updated where behaviour changed.
-- The PR passed G5 and is merged. For the last ticket of a feature, the retro is saved.
+- The PR passed G5 and is merged, and the ticket is done in the tracker (the merge does this through the PR's `Closes` line; check it did). For the last ticket of a feature, the retro is saved.
 
 **Definition of Done for a release:** G6 approved, deployed, post-deploy smoke test passed, release record complete.
 
