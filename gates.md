@@ -48,7 +48,7 @@ G1–G3 run once per product (and again on a major change). G4 and G5 run for ev
 2. You decide: **approve**, **approve with accepted risks** (listed in the artifact's Open questions as "accepted risk"), or **revise**.
 3. On approval, the agent sets `status: approved` and `approved: YYYY-MM-DD` in each artifact's frontmatter (ADRs: `status: accepted`). From then on, edits ask first.
 
-**Proportional approval**: typo fixes, formatting and wording that doesn't change meaning don't need a gate. A change to scope, a business rule, an NFR, a security boundary, an accepted ADR, or a high-impact data operation always goes back through its gate.
+**Proportional approval**: typo fixes, formatting and wording that doesn't change meaning don't need a gate. Adding a term to an approved glossary doesn't either; changing or removing an approved term's meaning needs your OK. A change to scope, a business rule, an NFR, a security boundary, an accepted ADR, or a high-impact data operation always goes back through its gate.
 
 ## Evidence and approver per gate
 
@@ -68,10 +68,10 @@ Evidence: [[docs/product/brief|docs/product/brief.md]], [[GLOSSARY|GLOSSARY.md]]
 - [ ] The problem is stated from the user's side, along with how they cope today
 - [ ] Target users are specific enough to picture one person
 - [ ] At least one success metric that could actually be measured, with its source
-- [ ] Scope and out-of-scope are both stated
+- [ ] Scope and out-of-scope are both stated. Scope stays at headline level: detail meant for later phases is in the carry-forward notes, not the brief
 - [ ] Constraints, assumptions and risks are listed, each risk with how you'd notice it early
 - [ ] Open questions are either answered or explicitly accepted as risks
-- [ ] Key terms are in the glossary
+- [ ] Key terms are in the glossary, and the glossary has frontmatter so it can be approved
 
 ## G2 Requirements
 
@@ -84,6 +84,7 @@ Evidence: [[docs/product/prd|docs/product/prd.md]], [[docs/product/requirements|
 - [ ] Every capability traces back to the brief's problem or a success metric
 - [ ] External interfaces and constraints are listed
 - [ ] Out-of-scope is explicit
+- [ ] Every carry-forward note under Phase 2 is taken up (with where it went) or dropped with your OK
 
 ## G3 Design
 
@@ -98,6 +99,7 @@ Evidence: [[docs/architecture|docs/architecture.md]], `docs/adr/`, [[docs/produc
 - [ ] The test strategy names test levels, the test runner, and what runs in CI
 - [ ] `CODING_STANDARDS.md` exists with the stack conventions and architectural boundaries, and brings in the Phase 5 coding rules
 - [ ] The walking skeleton and the deployment target are described
+- [ ] Every carry-forward note under Phase 3 is taken up (with where it went) or dropped with your OK
 
 ## G4 Task
 
@@ -109,6 +111,7 @@ Evidence: the feature spec and tickets in the tracker
 - [ ] Every ticket meets the [[docs/sdlc/phases/04-planning#Ticket contract|ticket contract]] and is a vertical slice that can be verified on its own
 - [ ] Spec, tickets, PRD and requirements are consistent: no ticket contradicts a business rule, NFR or ADR, and nothing in the spec is missing from the tickets
 - [ ] Blocking edges are correct; the first ticket can start now
+- [ ] Every carry-forward note under Phase 4 that concerns this capability is taken up in the spec or dropped with your OK
 
 ## G5 Quality
 

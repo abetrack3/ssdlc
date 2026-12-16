@@ -139,6 +139,10 @@ _Avoid_: tracer bullet (the skills' word for the same idea), module, layer
 An ambiguity written down in the **artifact** it belongs to, waiting for **your** answer.
 _Avoid_: TODO, a question asked only in chat
 
+**Carry-forward note**:
+A detail heard before the **phase** that needs it, written close to the speaker's words in `docs/product/carry-forward.md` under the phase that will take it up. Never **approved**: the receiving phase turns it into an **artifact**, or drops it with **your** OK.
+_Avoid_: handover (the approved artifacts are the handover), parking lot, backlog
+
 **Spec discrepancy**:
 A point where building a **ticket** shows its **spec** is wrong or incomplete. It is recorded and decided, and the spec changes before the code.
 

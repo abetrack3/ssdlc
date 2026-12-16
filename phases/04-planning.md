@@ -16,6 +16,7 @@ The spec is the contract: the coding agent implements it and `/code-review` chec
 
 - Approved design (G3), and AGENTS.md has the stack commands.
 - The next capability: the highest-priority Must in the PRD not yet built (or a change request from Phase 7).
+- The [[docs/sdlc/templates/carry-forward|carry-forward notes]] under Phase 4 (`docs/product/carry-forward.md`), if any.
 
 ## Roles
 
@@ -67,7 +68,7 @@ Pick the size from the work, not the calendar: start at the lowest level that ho
 
 ## Steps
 
-1. **Pick the capability**: name its CAP ID and re-read its acceptance criteria, business rules, NFRs and the ADRs in its area.
+1. **Pick the capability**: name its CAP ID and re-read its acceptance criteria, business rules, NFRs and the ADRs in its area. Find the carry-forward notes under Phase 4 that concern this capability: each one is taken up in the spec, or is dropped with your OK.
 2. **Talk it through**: discuss the feature in the conversation. Use `/grill-with-docs` when domain terms shift, or `/grill-me` when they don't. Any question that changes a business rule or NFR goes back to Phase 2 through change control.
 3. **Write the spec**: run `/to-spec`. It publishes the spec to the tracker. Check that the spec cites its CAP/BR/NFR IDs and relevant ADRs, uses glossary terms, and agree the **test seams** it proposes (as few and as high as possible).
 4. **Slice into tickets**: run `/to-tickets`. Each ticket is a slice (a narrow end-to-end path) with acceptance criteria and blocking edges. Push back on any ticket you couldn't verify on its own. Check every ticket against the [[docs/sdlc/phases/04-planning#Ticket contract|ticket contract]].
@@ -128,7 +129,7 @@ A ticket is **ready for development** when every task in it is actionable, order
 
 ## Done when
 
-Every acceptance criterion of the capability is covered by at least one ticket, every ticket meets the ticket contract and can be verified on its own, blocking edges are correct, the consistency check passed, and Gate 4 is approved.
+Every acceptance criterion of the capability is covered by at least one ticket, every ticket meets the ticket contract and can be verified on its own, blocking edges are correct, the consistency check passed, the carry-forward notes under Phase 4 for this capability are taken up or dropped, and Gate 4 is approved.
 
 ## Gate
 

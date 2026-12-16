@@ -2,6 +2,23 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.8.0: 2026-12-16
+
+Two lessons from the first project's Gate 1. People rarely know which detail belongs to which phase, so Discovery hears rules and interface ideas early. With nowhere else to keep them, the first brief's Scope filled with requirement-level detail so it wouldn't be lost. And the glossary had no frontmatter, so its approval couldn't be recorded and the approved-docs hook didn't protect it.
+
+- **New artifact: carry-forward notes** (`docs/product/carry-forward.md`, from the new [[docs/sdlc/templates/carry-forward|templates/carry-forward.md]]). It holds detail heard before the phase that needs it, filed under that phase (2, 3 or 4) and written close to the speaker's words. It is raw input and is never approved. Each note ends up taken up in an artifact or dropped with your OK.
+- **[[docs/sdlc/phases/01-discovery|Phase 1]]:** step 1 files early detail into the carry-forward notes and gives the glossary frontmatter when it is created. Step 3 keeps the brief's Scope at headline level. There is a new output row and a new failure mode, "Detail too early".
+- **[[docs/sdlc/phases/02-requirements|Phases 2]], [[docs/sdlc/phases/03-design|3]] and [[docs/sdlc/phases/04-planning|4]]:** the notes under each phase are an entry criterion. Step 1 takes them up, and Done when requires each one to be taken up or dropped. Phase 4 handles only the notes that concern the capability being planned.
+- **[[docs/sdlc/gates|gates.md]]:**
+  - G1: Scope stays at headline level, and the glossary has frontmatter.
+  - G2, G3 and G4 each gain one check: every carry-forward note for that phase is taken up or dropped.
+  - Proportional approval: adding a term to an approved glossary needs no gate, but changing or removing an approved meaning needs your OK.
+- **[[docs/sdlc/templates/brief|templates/brief.md]]:** Scope › In says detail goes to the carry-forward notes.
+- **[[docs/sdlc/artifacts|artifacts.md]]:** the notes appear in the document chain, in Always maintain, in Producers and consumers, and in the layout. The glossary row says how it may change after approval.
+- **[[docs/sdlc/glossary|glossary.md]]:** new term, **Carry-forward note**.
+
+A project already past Gate 1 gives `GLOSSARY.md` frontmatter at its next approval. It moves requirement-level detail out of an approved brief only through change control.
+
 ## 0.7.1: 2026-12-16
 
 - **[[docs/sdlc/seed/AGENTS|seed/AGENTS.md]]** gains two sections, **Git and PR policy** and **Prohibited without approval**. Phase 0's table of what AGENTS.md must contain says both are filled in Phase 0, but step 7 and the seed left them out, so the first project finished setup without them. Copy the two sections into each project's `AGENTS.md`. No step, gate or tool changes.

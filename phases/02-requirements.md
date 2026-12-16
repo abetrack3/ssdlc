@@ -15,6 +15,7 @@ A requirement nobody can test can't be verified, by you or by an agent. NFRs lef
 ## Entry criteria
 
 - Approved [[docs/product/brief|docs/product/brief.md]] (G1) and [[GLOSSARY|GLOSSARY.md]].
+- The [[docs/sdlc/templates/carry-forward|carry-forward notes]] under Phase 2 (`docs/product/carry-forward.md`), if any.
 
 ## Roles
 
@@ -41,7 +42,7 @@ flowchart TB
     G2 -->|"Approve"| OUT
 ```
 
-1. **Capabilities**: in [[docs/product/prd|docs/product/prd.md]] (from [[docs/sdlc/templates/prd|../templates/prd.md]]), list capabilities with IDs (`CAP-01`…) and a priority (Must / Should / Could / Won't). Group the product into its natural functional areas first (for example a customer-facing side and an administrative side), then list capabilities per area. Every capability cites the brief problem or success metric it serves.
+1. **Capabilities**: in [[docs/product/prd|docs/product/prd.md]] (from [[docs/sdlc/templates/prd|../templates/prd.md]]), list capabilities with IDs (`CAP-01`…) and a priority (Must / Should / Could / Won't). Group the product into its natural functional areas first (for example a customer-facing side and an administrative side), then list capabilities per area. Every capability cites the brief problem or success metric it serves. Work through the carry-forward notes under Phase 2 as you go: each one becomes a capability, story, rule, NFR or interface in steps 1–4 and is marked taken up with where it went, or is dropped with your OK.
 2. **Stories and acceptance criteria**: for each capability, write user stories and acceptance criteria in Given/When/Then form. Every criterion must be observable (pass or fail is clear). Include at least one failure or edge case per Must capability. Keep it at product level: per-feature detail comes in Phase 4.
 3. **Business rules**: in [[docs/product/requirements|docs/product/requirements.md]] (from [[docs/sdlc/templates/requirements|../templates/requirements.md]]), list the rules the domain imposes, with IDs (`BR-01`…) and the capabilities they apply to. Use the method in the next section to find the hard ones.
 4. **NFRs, constraints, interfaces**: NFRs with a measurable target or a binary check (`NFR-01`…), using the ISO 25010 categories as a checklist (performance, security and privacy, reliability and availability, usability and accessibility, maintainability, portability, compatibility, localisation). Then constraints (platforms, regulation, budgets) and external interfaces (payment, delivery, identity, data sources).
@@ -76,7 +77,7 @@ Next consumers: the architect and UX designer roles in Phase 3, and the planner 
 
 ## Done when
 
-Every Must capability has observable acceptance criteria, every NFR has a number or a pass/fail check, business rules have IDs and no contradictions, out-of-scope is explicit, and Gate 2 is approved.
+Every Must capability has observable acceptance criteria, every NFR has a number or a pass/fail check, business rules have IDs and no contradictions, out-of-scope is explicit, every carry-forward note under Phase 2 is taken up or dropped, and Gate 2 is approved.
 
 ## Gate
 
