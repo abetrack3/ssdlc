@@ -77,11 +77,11 @@ Evidence: [[docs/product/brief|docs/product/brief.md]], [[GLOSSARY|GLOSSARY.md]]
 
 Evidence: [[docs/product/prd|docs/product/prd.md]], [[docs/product/requirements|docs/product/requirements.md]]
 
-- [ ] Every capability has an ID, a priority and acceptance criteria
+- [ ] Every capability has an ID, a priority and acceptance criteria. A Won't capability needs only an ID and a brief link; its stories and criteria are written when it is promoted
 - [ ] Every acceptance criterion can be observed (pass/fail is clear), including at least one failure or edge case per Must capability
 - [ ] Every NFR has a measurable target or a binary check
 - [ ] Business rules are listed with IDs, cite the capabilities they apply to, and don't contradict each other
-- [ ] Every capability traces back to the brief's problem or a success metric
+- [ ] Every capability traces back to the part of the approved brief it comes from (problem, users, vision, a success metric, a Scope item or a risk), so none is invented outside the brief
 - [ ] External interfaces and constraints are listed
 - [ ] Out-of-scope is explicit
 - [ ] Every carry-forward note under Phase 2 is taken up (with where it went) or dropped with your OK

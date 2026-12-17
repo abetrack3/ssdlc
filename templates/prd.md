@@ -15,13 +15,13 @@ Source: [[docs/product/brief|docs/product/brief.md]] (approved {date})
 
 | ID | Capability | Area | Priority | Brief link |
 |---|---|---|---|---|
-| CAP-01 | {short name} | {area} | Must | {problem / metric it serves} |
+| CAP-01 | {short name} | {area} | Must | {part of the brief it comes from: problem, metric, Scope item…} |
 
-Priority: Must (first release fails without it), Should, Could, Won't (this release).
+Priority: Must (first release fails without it), Should, Could, Won't (this release). A Won't capability needs only its row here; its section is written when it is promoted.
 
 ## CAP-01: {name}
 
-**Why:** {which problem or success metric it serves}
+**Why:** {which part of the brief it serves}
 
 **User stories**
 

@@ -2,6 +2,14 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.8.1: 2026-12-17
+
+Two clarifications from the first project's Gate 2. G2 asked for acceptance criteria on every capability, though Won't capabilities exist only so later work isn't forgotten. And it asked that every capability trace to the brief's problem or a success metric, which failed capabilities that come straight from an approved Scope item, such as Folders or Trash. What the check guards against is a capability invented outside the brief. No step, gate or tool changes.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: a Won't capability needs only an ID and a brief link. A capability may trace to any part of the approved brief: problem, users, vision, a success metric, a Scope item or a risk.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 1 uses the same wording; step 2 writes stories and criteria only for capabilities that aren't Won't.
+- **[[docs/sdlc/templates/prd|templates/prd.md]]**: the Brief link and Why placeholders, and a note that a Won't capability needs only its row.
+
 ## 0.8.0: 2026-12-16
 
 Two lessons from the first project's Gate 1. People rarely know which detail belongs to which phase, so Discovery hears rules and interface ideas early. With nowhere else to keep them, the first brief's Scope filled with requirement-level detail so it wouldn't be lost. And the glossary had no frontmatter, so its approval couldn't be recorded and the approved-docs hook didn't protect it.
