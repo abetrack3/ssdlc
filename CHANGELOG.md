@@ -6,8 +6,8 @@ Versioning: while the version is `0.x`, every change bumps the minor or patch nu
 
 Two clarifications from the first project's Gate 2. G2 asked for acceptance criteria on every capability, though Won't capabilities exist only so later work isn't forgotten. And it asked that every capability trace to the brief's problem or a success metric, which failed capabilities that come straight from an approved Scope item, such as Folders or Trash. What the check guards against is a capability invented outside the brief. No step, gate or tool changes.
 
-- **[[docs/sdlc/gates|gates.md]]**, G2: a Won't capability needs only an ID and a brief link. A capability may trace to any part of the approved brief: problem, users, vision, a success metric, a Scope item or a risk.
-- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 1 uses the same wording; step 2 writes stories and criteria only for capabilities that aren't Won't.
+- **[[docs/sdlc/gates|gates.md]]**, G2: a Won't capability needs only an ID and a brief link. A capability traces back to exactly one of a closed list of brief sections, and no other: the problem, the users, the vision, a success metric, a Scope item (In or Out (later)) or a risk. "How they cope today" is context for the problem (cite the problem instead), "Constraints and assumptions" become NFRs and constraints, not capabilities, and nothing traces to an Open question. Adding a section to the list is a process change that needs your approval and a CHANGELOG entry.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 1 uses the same closed list; step 2 writes stories and criteria only for capabilities that aren't Won't.
 - **[[docs/sdlc/templates/prd|templates/prd.md]]**: the Brief link and Why placeholders, and a note that a Won't capability needs only its row.
 
 ## 0.8.0: 2026-12-16

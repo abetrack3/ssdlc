@@ -81,7 +81,7 @@ Evidence: [[docs/product/prd|docs/product/prd.md]], [[docs/product/requirements|
 - [ ] Every acceptance criterion can be observed (pass/fail is clear), including at least one failure or edge case per Must capability
 - [ ] Every NFR has a measurable target or a binary check
 - [ ] Business rules are listed with IDs, cite the capabilities they apply to, and don't contradict each other
-- [ ] Every capability traces back to the part of the approved brief it comes from (problem, users, vision, a success metric, a Scope item or a risk), so none is invented outside the brief
+- [ ] Every capability traces back to exactly one of these sections of the approved brief, and no other: the problem, the users, the vision, a success metric, a Scope item (In or Out (later)) or a risk. The other sections are excluded: "How they cope today" is context for the problem (cite the problem instead), "Constraints and assumptions" become NFRs and constraints, not capabilities, and nothing traces to an Open question. Adding a section to this list is a process change: it needs your approval and a CHANGELOG entry
 - [ ] External interfaces and constraints are listed
 - [ ] Out-of-scope is explicit
 - [ ] Every carry-forward note under Phase 2 is taken up (with where it went) or dropped with your OK
