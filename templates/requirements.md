@@ -11,7 +11,7 @@ The lightweight SRS: rules and qualities the system must have, independent of ho
 
 | ID | Rule | Applies to |
 |---|---|---|
-| BR-01 | {a rule the domain imposes, e.g. limits, calculations, ordering} | {every CAP-xx it constrains: each whose criteria or Notes cite it, describe its effect or name its group, and each whose actions it limits} |
+| BR-01 | {a rule the domain imposes, e.g. limits, calculations, ordering} | {every CAP-xx it constrains: each whose criteria or Notes cite it, describe its effect or name its group, and each whose actions it limits; a capability that only presents others' actions, such as a user interface, only where its own criteria or Notes cite or describe it} |
 
 ## Non-functional requirements
 

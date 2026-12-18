@@ -2,6 +2,15 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.8.4: 2026-12-19
+
+A clarification to G2. 0.8.3 says a rule applies to every capability whose actions it limits, but doesn't say how that works for a capability that only presents actions other capabilities own, such as a user interface. Read literally, such a capability joins nearly every rule, which makes the list long and hides the capabilities that actually enforce each rule. Read loosely, the gate can pass or fail on the reviewer's choice. No step, gate or tool changes.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: a capability that only presents other capabilities' actions lists a rule only when its own criteria or Notes cite or describe it. It gets the other rules through the capabilities whose actions it presents.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 3 says the same.
+- **[[docs/sdlc/templates/requirements|templates/requirements.md]]**: the Applies to placeholder says the same.
+- **[[docs/sdlc/README|README.md]]**: `version` was still 0.8.0. It now matches this entry.
+
 ## 0.8.3: 2026-12-19
 
 A clarification to G2. 0.8.2 asked that a business rule cite every capability it applies to, but it gave only one test: a rule cited in a capability's acceptance criteria. That test runs from capability to rule. Rules that applied without being cited stayed unlisted: a criterion that describes a rule's effect, one that brings rules in by naming their group ("the same rules as any upload"), and a rule that limits what a capability's action does. A later spec would miss those rules. No step, gate or tool changes.
