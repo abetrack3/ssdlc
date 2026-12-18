@@ -2,6 +2,14 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.8.3: 2026-12-19
+
+A clarification to G2. 0.8.2 asked that a business rule cite every capability it applies to, but it gave only one test: a rule cited in a capability's acceptance criteria. That test runs from capability to rule. Rules that applied without being cited stayed unlisted: a criterion that describes a rule's effect, one that brings rules in by naming their group ("the same rules as any upload"), and a rule that limits what a capability's action does. A later spec would miss those rules. No step, gate or tool changes.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: says when a rule applies to a capability, and asks for a check in both directions.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 3 says the same, and that only the capability-to-rule direction can be matched mechanically.
+- **[[docs/sdlc/templates/requirements|templates/requirements.md]]**: the Applies to placeholder lists the same cases.
+
 ## 0.8.2: 2026-12-19
 
 A clarification to G2. It asked that business rules cite "the capabilities they apply to" without saying the list must be complete, so a rule could pass while missing a capability whose acceptance criteria cite it. A later spec finds the rules that bind its capability through that list, so a missing entry hides a rule from it. No step, gate or tool changes.
