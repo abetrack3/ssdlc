@@ -2,6 +2,13 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.10.1: 2026-12-19
+
+A clarification to G2. 0.10.0 asks that every action a rule describes appear in the stories and acceptance criteria, but doesn't say what counts as appearing. A criterion that checks only that the action is refused names it but never checks that it works, and a broad story ("manage my orders") could be read as including any action or none. Read loosely, the item passes actions that no spec would build. Read strictly, it fails stories that plainly include the action. Either way, the result depends on who reviews. No step, gate or tool changes.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: an action is covered only by a criterion that checks it succeeds, and a story covers it only when it names it or plainly includes it.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 3 says the same.
+
 ## 0.10.0: 2026-12-19
 
 A new G2 item. G2 checked that the criteria cover every story, and that every rule lists the capabilities it applies to, but not that every action a rule describes appears in some story. A rule could say a suspended account can be reinstated, or that a setting can be changed later, while no story or criterion included that action. The rule's "Applies to" still named a capability, so the gate passed, but a spec starts from stories and criteria and could leave the action out. This adds a checklist item, so the version bumps minor.
