@@ -27,7 +27,7 @@ Priority: Must (first release fails without it), Should, Could, Won't (this rele
 
 1. As a {user}, I want {capability}, so that {benefit}.
 
-**Acceptance criteria** (observable, pass/fail; include at least one failure or edge case)
+**Acceptance criteria** (observable, pass/fail; include at least one failure or edge case; every story's promise is checked by at least one criterion)
 
 - [ ] Given {context}, when {action}, then {result}.
 - [ ] Given {error context}, when {action}, then {result}.

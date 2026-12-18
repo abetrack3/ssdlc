@@ -2,6 +2,14 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.9.0: 2026-12-19
+
+A new G2 item. G2 checked that each acceptance criterion is observable, but not that the criteria cover what the stories promise. A story could promise one thing ("they lose access at once") while its criteria and rules covered only part of it, and the gate passed. The part left uncovered is a rule nobody settled, so the code decides it. This adds a checklist item, so the version bumps minor.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: new item. Every user story is covered by at least one acceptance criterion that checks what it promises.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 2 says the same, and why.
+- **[[docs/sdlc/templates/prd|templates/prd.md]]**: the Acceptance criteria hint says the same.
+
 ## 0.8.4: 2026-12-19
 
 A clarification to G2. 0.8.3 says a rule applies to every capability whose actions it limits, but doesn't say how that works for a capability that only presents actions other capabilities own, such as a user interface. Read literally, such a capability joins nearly every rule, which makes the list long and hides the capabilities that actually enforce each rule. Read loosely, the gate can pass or fail on the reviewer's choice. No step, gate or tool changes.
