@@ -2,6 +2,13 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.10.0: 2026-12-19
+
+A new G2 item. G2 checked that the criteria cover every story, and that every rule lists the capabilities it applies to, but not that every action a rule describes appears in some story. A rule could say a suspended account can be reinstated, or that a setting can be changed later, while no story or criterion included that action. The rule's "Applies to" still named a capability, so the gate passed, but a spec starts from stories and criteria and could leave the action out. This adds a checklist item, so the version bumps minor.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: new item. Every action a business rule or a permission table describes appears in the stories and acceptance criteria of the capability that owns it.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 3 says to add a story and a criterion when a rule describes an action no story includes, and why.
+
 ## 0.9.1: 2026-12-19
 
 A clarification to G2. 0.8.3 says a rule applies to every capability whose actions it constrains, but a rule that defines a quantity, such as a total or a count, doesn't read as a constraint on the actions that add to it or take from it. Reviewers listed only the capabilities that check or report the quantity, so a later spec for an action that changes it missed the rule, and each gate run found a few more. No step, gate or tool changes.
