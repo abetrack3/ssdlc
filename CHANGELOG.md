@@ -2,6 +2,14 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.8.2: 2026-12-19
+
+A clarification to G2. It asked that business rules cite "the capabilities they apply to" without saying the list must be complete, so a rule could pass while missing a capability whose acceptance criteria cite it. A later spec finds the rules that bind its capability through that list, so a missing entry hides a rule from it. No step, gate or tool changes.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: a rule cites every capability it applies to, and a rule cited in a capability's acceptance criteria applies to that capability.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 3 says the same, and why.
+- **[[docs/sdlc/templates/requirements|templates/requirements.md]]**: the Applies to placeholder asks for every capability the rule constrains.
+
 ## 0.8.1: 2026-12-17
 
 Two clarifications to G2. It asked for acceptance criteria on every capability, though Won't capabilities exist only so later work isn't forgotten. And it asked that every capability trace to the brief's problem or a success metric, which failed capabilities that come straight from an approved Scope item. What the check guards against is a capability invented outside the brief. No step, gate or tool changes.
