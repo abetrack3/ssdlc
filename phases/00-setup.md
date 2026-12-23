@@ -143,7 +143,7 @@ Fill in the parts that are known now, and leave the rest marked "decided at G3":
 
 - Ask the agent to edit a test file whose frontmatter says `status: approved`: the approved-docs hook must ask first. Delete the test file afterwards.
 - Confirm `git push` asks, and `git push --force` is refused.
-- Confirm `/gate-check 1` runs in the `gate-checker` subagent and finds no brief yet (it should report fail, not crash).
+- In a new session, confirm `/gate-check 1` runs in the `gate-checker` subagent and finds no brief yet (it should report fail, not crash). If it says it stopped because the agent isn't loaded, check that `.claude/agents/gate-checker.md` was copied, then start another session.
 
 ## What AGENTS.md must contain
 

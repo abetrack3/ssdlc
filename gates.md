@@ -48,7 +48,7 @@ A gate has two parts: a **check**, which agents run, and an **approval**, which 
 
 ### The check
 
-`/gate-check <N>` runs in a fresh `gate-checker` subagent. It can only read, and it gets the gate number and nothing from the conversation. The session running the gate never does the check itself.
+`/gate-check <N>` runs in a fresh `gate-checker` subagent. It can only read, and it gets the gate number and nothing from the conversation. The session running the gate never does the check itself. If the `gate-checker` agent isn't loaded, Claude Code runs the skill in a general agent that can write, so the check stops without giving a verdict. Start a new session, which loads the agent, and run it again. A stopped check doesn't count as a run.
 
 The check reads the artifacts on the gate's Approves and Reads lines. It gives every item one verdict, with the file and section as evidence:
 
@@ -126,11 +126,11 @@ Each gate below lists its evidence on two lines. **Approves** names the artifact
 - [ ] Constraints, assumptions and risks are listed, each risk with how you'd notice it **early**
 - [ ] Open questions are either answered or explicitly accepted as risks
 - [ ] **Key terms** are in the glossary and used as it defines them, and the glossary has frontmatter so it can be approved
-- [ ] The brief matches the sources it cites. Every claim it attributes to a source is supported by that source. Where a sentence mixes a sourced claim with your own knowledge, the citation shows which part it covers. Claims from your own knowledge carry no citation and aren't checked against sources. Every risk, constraint or warning a cited source states is in the brief (as a risk, constraint or assumption) or is set aside in it with a reason
+- [ ] The brief matches the sources it cites. Every claim it attributes to a source is supported by that source. Where a sentence mixes a sourced claim with your own knowledge, the citation shows which part it covers. Claims from your own knowledge carry no citation and aren't checked against sources. Every risk, constraint or warning a cited source states is in the brief (as a risk, constraint or assumption) or is set aside in it with a reason. An engineering limit, such as a maximum size, a rate or a speed, may go to the carry-forward notes instead
 
 What the words in these items mean:
 
-- **Headline level**: a Scope item names a capability or an area in one line. A condition, a number or an interface detail goes to the carry-forward notes. "Gift cards" is headline level; "a gift card expires after 12 months" is a note for Phase 2.
+- **Headline level**: a Scope item names a capability or an area in one line. A condition, a number or an interface detail goes to the carry-forward notes. The item may add a short clause that explains what the capability is, as long as the clause holds no value or condition that a later phase would settle. "Gift cards, bought by one customer for another to spend" is headline level; "a gift card expires after 12 months" is a note for Phase 2.
 - **Key terms**: words the brief uses with a product-specific meaning, or that a reader could take two ways. "Order" is one if it could mean either a request or a paid purchase.
 - **Early**: each risk names something you could observe before serious harm, while there is still time to act. For "customers don't trust the quality", that is refund requests rising above 5% of orders. The brief names the signal; its exact threshold may wait for Phase 2.
 

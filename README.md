@@ -1,5 +1,5 @@
 ---
-version: 0.11.0
+version: 0.11.1
 maturity: draft
 ---
 
@@ -257,7 +257,7 @@ Each project holds this folder as a git subtree of the `sdlc` repository ([[docs
 Both `main` branches are protected, so every change arrives through a pull request, and nothing here needs a force push.
 
 - **Send an improvement back.** Commit the change to `docs/sdlc/` on its own, with no product files in the same commit. If this project squash-merges its PRs, push before the PR merges, or give the process change a PR of its own. Then run `git subtree push --prefix docs/sdlc sdlc process/<short-name>`, which creates a new branch in `sdlc`, and open a PR there. Merge it with a merge commit. If the pushed branch shares no history with `sdlc`'s `main`, copy the changed files into a clone of `sdlc`, commit them on a `process/<short-name>` branch and open a PR.
-- **Take an update.** Between features, never in the middle of a gate, read the CHANGELOG entries since this project's `version:`. Then, on a branch, run `git subtree pull --prefix docs/sdlc sdlc main --squash` and open a PR. **Merge that PR with a merge commit, never squash or rebase**: subtree finds its last pull through the commit that a squash or rebase throws away ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]], Decision 3). If an entry says a file in `seed/` changed, copy it again to where Phase 0 step 1 put it (`.claude/`, `AGENTS.md`, or the PR template's location in `docs/toolchain.md`).
+- **Take an update.** Between features, never in the middle of a gate, read the CHANGELOG entries since this project's `version:`. Then, on a branch, run `git subtree pull --prefix docs/sdlc sdlc main --squash` and open a PR. **Merge that PR with a merge commit, never squash or rebase**: subtree finds its last pull through the commit that a squash or rebase throws away ([[docs/sdlc/decisions/0004-one-process-source-many-projects|0004]], Decision 3). If an entry says a file in `seed/` changed, copy it again to where Phase 0 step 1 put it (`.claude/`, `AGENTS.md`, or the PR template's location in `docs/toolchain.md`). If a file in `.claude/agents/` changed, start a new session before the next gate, so the agent is loaded.
 - **Never adapt this folder to one product.** Product material lives outside it ([[docs/sdlc/decisions/0001-two-layer-docs|0001]]).
 
 ## Contents

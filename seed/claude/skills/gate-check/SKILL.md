@@ -9,6 +9,8 @@ background: false
 
 Check a gate of the process and report. Arguments: **$ARGUMENTS**. The first is the gate number. The second, if there is one, is a folder with evidence copied word for word from the tracker, a PR or CI.
 
+**Before anything else, confirm you can only read.** If any of your tools can run commands or change files, you aren't running as the `gate-checker` agent. Check nothing and give no verdicts. Report "Stopped: the read-only `gate-checker` agent isn't loaded", and that the user should confirm `.claude/agents/gate-checker.md` exists, start a new session and run the check again.
+
 If there is no gate number, report that and stop.
 
 1. **Load the gate**: read "Running a gate" and the section for this gate in `docs/sdlc/gates.md`, then the phase doc in `docs/sdlc/phases/` that the gate closes.

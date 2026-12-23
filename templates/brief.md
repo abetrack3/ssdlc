@@ -29,7 +29,7 @@ approved:
 
 ## Scope
 
-**In:** {the capabilities or areas this product covers, one line each, for example "Gift cards". Conditions, numbers, behaviours and interface ideas go to the carry-forward notes, not here.}
+**In:** {the capabilities or areas this product covers, one line each, with a short clause to explain it if needed, for example "Gift cards, bought by one customer for another to spend". Conditions, numbers, behaviours and interface ideas go to the carry-forward notes, not here.}
 
 **Out:** {what it deliberately won't do, at least in the first version}
 
@@ -41,7 +41,7 @@ approved:
 
 {What could make this fail, and how you'd notice early: something you could observe before serious harm, while there is still time to act. For example: customers don't trust the quality; refund requests rise above 5% of orders. The exact threshold may wait for Phase 2.}
 
-{Include every risk, constraint or warning stated by a source this brief cites, here or under Constraints, or set it aside here with a reason. Place each citation so it covers only what the source supports.}
+{Include every risk, constraint or warning stated by a source this brief cites, here or under Constraints, or set it aside here with a reason. An engineering limit, such as a maximum size or a rate, may go to the carry-forward notes instead. Place each citation so it covers only what the source supports.}
 
 ## Open questions
 

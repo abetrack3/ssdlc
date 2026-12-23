@@ -2,6 +2,15 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.11.1: 2026-12-23
+
+Three lessons from the first run of the new gate check. The check ran right after the seed was copied, before the read-only agent was loaded, so it went ahead in an agent that could write files. Two G1 items could also be read two ways. No phase or gate is added.
+
+- **`seed/claude/skills/gate-check/`**: the check stops, with no verdicts, when it isn't running as the read-only `gate-checker` agent. **Copy this file again.**
+- **[[docs/sdlc/gates|gates.md]]**: "Running a gate" says what a stopped check means. In G1, a Scope item may add a short clause that explains the capability, and an engineering limit stated by a source may go to the carry-forward notes instead of the brief.
+- **[[docs/sdlc/phases/01-discovery|Phase 1]]** step 3 and **[[docs/sdlc/templates/brief|templates/brief.md]]** say the same about G1.
+- **[[docs/sdlc/phases/00-setup|Phase 0]]** step 8 and **[[docs/sdlc/README#Sharing changes between projects|README]]**: start a new session after copying the seed, so the agent is loaded.
+
 ## 0.11.0: 2026-12-23
 
 Lessons from a Requirements phase that needed far too many gate runs, and from two fresh checks of a Gate 1 that had already passed. The gate was doing work the drafting steps should have done, it was checked by the session that made the fixes, its checklist changed while it was in use, and the user had to turn the loop by hand. Gates, phases and the seed all change, so the version bumps minor. The reasons and the rejected options are in [[docs/sdlc/decisions/0007-gate-checks-run-fresh|0007]] and [[docs/sdlc/decisions/0008-requirements-settle-less|0008]].
