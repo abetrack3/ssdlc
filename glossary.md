@@ -40,7 +40,7 @@ A record in `docs/sdlc/decisions/` of why the **process** is the way it is.
 _Avoid_: ADR (that is the product's own decision record)
 
 **Process lesson**:
-A finding, from a **retro**, a **gate** or friction, that the **process** itself is wrong. It becomes an edit to `docs/sdlc/` with a CHANGELOG entry.
+A finding, from a **retro**, a **gate** or friction, that the **process** itself is wrong. One found at a gate waits in the **retro** file. The lessons you approve at the retro become one edit to `docs/sdlc/` with one CHANGELOG entry.
 
 **Maturity**:
 How far a process doc has been tried: `draft` (written, not yet used), `tried` (used on one feature) or `proven` (used on three or more without changes).
@@ -58,6 +58,13 @@ One numbered instruction inside a **phase**.
 **Gate**:
 The approval point at the end of a **phase**, G1 Business to G6 Release, where **you** check the evidence and approve or send the work back ([[docs/sdlc/gates|gates.md]]). Phase 0 ends at a setup checklist instead, and Phase 7 has none.
 _Avoid_: checkpoint, milestone, sign-off
+
+**Gate check**:
+A reading of a **gate**'s evidence against its checklist by a fresh, read-only **agent** that knows nothing of the conversation. It gives verdicts and findings, and approves nothing.
+_Avoid_: gate run (one round of the gate loop, which may hold two checks), approval
+
+**Blocking finding**:
+A **gate check** finding that stops the gate from ending: a checklist item fails, it needs **your** decision, or it is scope creep ([[docs/sdlc/gates#Finding categories|gates.md › Finding categories]]).
 
 **Milestone**:
 A group of **phases** for a new product, M0 Discovery to M4 Launch readiness, that closes when its **gates** pass.
@@ -129,7 +136,11 @@ _Avoid_: PRD (product-wide), plan, design doc
 
 **Ticket**:
 One **slice** of a **spec**, with its **acceptance criteria**, kept in the **tracker** and finished by one **PR**.
-_Avoid_: issue, task, work item, story (except when naming the tracker's own word)
+_Avoid_: issue, task, work item, story (except when naming the tracker's own word, or a **phase work item**)
+
+**Phase work item**:
+An entry in the **tracker** that follows a **phase** which has no **tickets** yet: one for the phase, with a child for each functional area. It tracks the work, while the decisions go in the **artifacts**.
+_Avoid_: ticket (a **slice** of a **spec**), epic
 
 **Slice**:
 A thin piece of a **capability** that runs end to end, through every layer, and can be tested on its own.
@@ -156,7 +167,7 @@ The conditions a **ticket** meets before work on it starts ([[docs/sdlc/gates#De
 The conditions a **ticket**, or a release, meets to count as finished, including the ticket being done in the **tracker**.
 
 **Retro**:
-The review after the last **ticket** of a feature, recording what to keep and change. Its **process lessons** go to `docs/sdlc/`.
+The review after G1, G2 and G3, and after the last **ticket** of a feature, recording what to keep and change. The **process lessons** you approve in it go to `docs/sdlc/`.
 
 **Toolchain record**:
 The **project**'s `docs/toolchain.md`: which **code host**, **CI** and **tracker** it uses, its **access paths**, how merges close **tickets**, setting names and pinned versions ([[docs/sdlc/templates/toolchain|template]]).

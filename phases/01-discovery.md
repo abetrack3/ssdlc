@@ -36,7 +36,8 @@ flowchart TB
     RES["/research: cited notes"]
     BR["3. Draft the brief<br/>from templates/brief.md"]
     OQ["Unsettled items go to<br/>Open questions"]
-    G1{"4. /gate 1"}
+    G1{"4. Gate 1"}
+    RT["5. Retro; promote<br/>process lessons"]
     OUT(["Approved brief and glossary:<br/>Phase 2"])
     IN --> Q --> GL
     Q --> CF
@@ -45,14 +46,16 @@ flowchart TB
     RS -->|"No"| BR
     BR --> OQ --> G1
     G1 -->|"Revise"| Q
-    G1 -->|"Approve"| OUT
+    G1 -->|"Approve"| RT --> OUT
 ```
 
-1. **Grill the idea**: run `/grill-with-docs`. It interviews you relentlessly and writes resolved terms into [[GLOSSARY|GLOSSARY.md]] as they settle. Give the glossary the same frontmatter as the brief (`status: draft`, `approved:`) when it is first created, so Gate 1 can approve it. Work through the discovery questions below. Answer from what you know; say "don't know" rather than guess.
+1. **Grill the idea**: run `/grill-with-docs`. It interviews you relentlessly and writes resolved terms into [[GLOSSARY|GLOSSARY.md]] as they settle. Give the glossary the same frontmatter as the brief (`status: draft`, `approved:`) when it is first created, so Gate 1 can approve it. A key term is a word the brief uses with a product-specific meaning, or one a reader could take two ways. Work through the discovery questions below. Answer from what you know; say "don't know" rather than guess.
    People rarely know which detail belongs to which phase, so the grilling will turn up rules, behaviours, interface ideas and technical preferences early. Don't steer the user away from them and don't let them swell the brief: write each one into `docs/product/carry-forward.md` (from [[docs/sdlc/templates/carry-forward|../templates/carry-forward.md]]) under the phase that needs it, close to the user's words.
-2. **Research the gaps** (optional): for facts you can't answer from experience (market, domain rules, regulation, competitors), use `/research` and cite the sources in the brief.
-3. **Draft the brief**: write [[docs/product/brief|docs/product/brief.md]] from [[docs/sdlc/templates/brief|../templates/brief.md]], using only what the grilling settled. Keep Scope at headline level: detail goes to the carry-forward notes. Anything unsettled goes under "Open questions", not into confident-sounding prose.
-4. **Gate**: run `/gate 1` and decide.
+2. **Research the gaps** (optional): for facts you can't answer from experience (market, domain rules, regulation, competitors), use `/research` and cite the sources in the brief. Cite the notes file in `docs/research/`, so the gate check can read what the brief relies on.
+3. **Draft the brief**: write [[docs/product/brief|docs/product/brief.md]] from [[docs/sdlc/templates/brief|../templates/brief.md]], using only what the grilling settled. Keep Scope at headline level: each item names a capability or an area in one line, and any condition, number or interface detail goes to the carry-forward notes. Give each risk an early signal: something you could observe before serious harm, while there is still time to act. Its exact threshold may wait for Phase 2 ([[docs/sdlc/gates#G1 Business|G1]] has examples of all three).
+   Match the brief to the sources it cites. A source supports every claim attributed to it. Where a sentence mixes a sourced claim with your own knowledge, place the citation so it shows which part it covers; what you know yourself needs no citation. Every risk, constraint or warning a cited source states goes into the brief, or is set aside in it with a reason. Anything unsettled goes under "Open questions", not into confident-sounding prose.
+4. **Gate**: run the gate loop for Gate 1 ([[docs/sdlc/gates#Running a gate|gates.md › Running a gate]]). When it ends, you decide with `/gate 1`.
+5. **Retro**: before the next phase starts, write `docs/retros/YYYY-MM-DD-phase-1-discovery.md` from [[docs/sdlc/templates/retro|../templates/retro.md]], or finish the file the gate started, and decide its process lessons. The approved ones are promoted together, as one process change ([[docs/sdlc/README#Improving the process|Improving the process]]). `/retro` is optional here. The retro comes now because the next phase should run on the corrected process.
 
 ## Discovery questions
 
@@ -81,12 +84,13 @@ A lean MVP is the default ambition unless you have a reason otherwise. For quest
 | Glossary | [[GLOSSARY\|GLOSSARY.md]] (repo root) | written by `/grill-with-docs` |
 | Carry-forward notes (when early detail came up) | `docs/product/carry-forward.md` | [[docs/sdlc/templates/carry-forward\|carry-forward.md]] |
 | Research notes (optional) | `docs/research/<topic>.md` | written by `/research` |
+| Phase retro | `docs/retros/YYYY-MM-DD-phase-1-discovery.md` | [[docs/sdlc/templates/retro\|retro.md]] |
 
 Next consumer: the product manager role in Phase 2 ([[docs/sdlc/artifacts#Producers and consumers|artifacts.md]]).
 
 ## Done when
 
-The Problem, Users and Success metrics sections contain no placeholders, every open question is either answered or accepted as a known risk, the glossary has the key terms, and Gate 1 is approved.
+The Problem, Users and Success metrics sections contain no placeholders, every open question is either answered or accepted as a known risk, the glossary has the key terms, Gate 1 is approved, and the phase's retro is written with its lessons decided.
 
 ## Gate
 
@@ -100,6 +104,7 @@ The Problem, Users and Success metrics sections contain no placeholders, every o
 | Everyone is the user | "Users: anyone who…" | Picture one person; add secondary users only after |
 | Unmeasurable success | "Users love it" | Each metric has a number and a source |
 | Confident guesses | Prose that sounds settled but was never decided | Unsettled items go to Open questions |
+| Dropped warning | A cited source warns about something the brief never mentions | Put it in the brief, or set it aside there with a reason |
 | Detail too early | The brief's Scope holds rules, edge cases or interface ideas, kept there so they aren't lost | Move them to the carry-forward notes for the phase that needs them |
 | Process before product | Days on tooling while the brief is empty | [[docs/sdlc/README#Two projects, one priority\|Two projects]] rule |
 

@@ -13,7 +13,9 @@ The product is described in [[README|README.md]] and, once Discovery has run, [[
 - **Approved means locked**: an artifact with `status: approved` (ADR: `status: accepted`) is the source of truth. Change it only with the user's explicit OK, and set it back to `review` when the change is substantive. A hook asks before such edits.
 - **Spec discrepancy**: when implementation shows the spec is wrong or incomplete, stop. Record the discrepancy under "Open questions" in the spec or ticket and ask. The spec gets updated first, then the code follows it.
 - **One planning flow**: `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` → `/code-review`. Competing planning skills are hidden in this repo via `skillOverrides` (see [[docs/sdlc/tooling|docs/sdlc/tooling.md]]).
-- **Process lesson**: when a gate, retro or friction shows the process itself is wrong, propose an edit to `docs/sdlc/` with a [[docs/sdlc/CHANGELOG|CHANGELOG.md]] entry, rather than working around it.
+- **Process lesson**: when a gate, retro or friction shows the process itself is wrong, propose an edit to `docs/sdlc/` with a [[docs/sdlc/CHANGELOG|CHANGELOG.md]] entry, rather than working around it. A lesson found at a gate is saved to the retro file first and proposed at the retro.
+- **Gates**: check a gate only with `/gate-check <N>`, never in the session that wrote or fixed the artifacts, and follow the loop in [[docs/sdlc/gates#Running a gate|docs/sdlc/gates.md]]. Only the user approves, with `/gate <N>`.
+- **Name what an ID means**: in any message, report, commit or PR text, give an ID's meaning the first time it appears, name first: "the refund window rule (BR-04)". In a table, every row names it. Prefer plain words when the ID adds nothing. This doesn't cover the docs themselves. ID prefixes: `CAP` capability, `BR` business rule, `NFR` quality target, `Q` decision or open question, `CF` carry-forward note, `ADR` architecture decision.
 - **Teach as you go**: the user is learning this process. When doing a phase step, say in a sentence why the step exists.
 
 ## Git and PR policy

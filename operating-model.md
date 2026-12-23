@@ -26,7 +26,7 @@ You set direction and approve. One primary agent session orchestrates: it reads 
 ```mermaid
 flowchart TB
     YOU["YOU: PRODUCT OWNER<br/>priorities, business decisions, approvals at gates"]
-    ORCH["PRIMARY AGENT SESSION (orchestrator)<br/>reads AGENTS.md and the phase doc,<br/>plays the role the step needs,<br/>checks dependencies, prepares gate evidence"]
+    ORCH["PRIMARY AGENT SESSION (orchestrator)<br/>reads AGENTS.md and the phase doc,<br/>plays the role the step needs,<br/>checks dependencies, runs the gate loop"]
     REPO["SOURCE OF TRUTH: GIT REPOSITORY<br/>brief, PRD, requirements, architecture, ADRs,<br/>AGENTS.md, specs, tickets, code, tests, releases"]
 
     YOU -->|"request, decisions"| ORCH
@@ -72,7 +72,7 @@ On the code host the repository side of this is: tickets → branches → pull o
 
 ## Logical roles
 
-Roles are logical, not separate running agents. At Levels 1–5 one primary session plays them in turn, with the skill named below. More running agents add coordination cost, duplicated work and conflicting decisions; add real subagents only at Level 6 (see [[docs/sdlc/operating-model#When to add real subagents|below]]).
+Roles are logical, not separate running agents. At Levels 1–5 one primary session plays them in turn, with the skill named below. More running agents add coordination cost, duplicated work and conflicting decisions; add real subagents only at Level 6 (see [[docs/sdlc/operating-model#When to add real subagents|below]]). Two review roles are the exception, because a review needs a reader who didn't do the work: `/code-review` starts its own subagents, and the gatekeeper runs in the `gate-checker` subagent.
 
 | Role | Responsibility | Phase | Played with | Produces | You approve at |
 |---|---|---|---|---|---|
@@ -87,8 +87,8 @@ Roles are logical, not separate running agents. At Levels 1–5 one primary sess
 | Security reviewer | Threats at design; risky changes at review | 3, 5, 6 | architecture › Threat list, `/security-review` | threat list, findings | G3, G5, G6 |
 | Release engineer (DevOps) | CI, deployment, rollback | 0, 6 | Phase 6 steps, release template | CI config, release record | G6 |
 | Operator | Health, incidents, runbooks | 7 | Phase 7 steps, runbook and incident templates | runbooks, incident reports | weekly review |
-| Gatekeeper | Checks gate evidence item by item | every gate | `/gate <N>` | gate report | the gate itself |
-| Process steward | Turns retros into process changes | after each feature | `/retro`, process-decision template | CHANGELOG entries, decisions | process change approval |
+| Gatekeeper | Checks gate evidence item by item, from a fresh context and with read-only tools. The primary session runs the loop around it: it sorts the findings, fixes what needs no decision and asks you about the rest ([[docs/sdlc/gates#Running a gate\|gates.md]]) | every gate | `/gate-check <N>` in the `gate-checker` subagent | gate report | the gate itself, with `/gate <N>` |
+| Process steward | Turns retros into process changes | after G1, G2 and G3, and after each feature | retro template, `/retro`, process-decision template | CHANGELOG entries, decisions | process change approval |
 
 ## Responsibility (RACI)
 
@@ -111,7 +111,7 @@ An agent can be Responsible only for low-level, reversible actions (formatting, 
 Context passes between roles and sessions only through files in the repo:
 
 1. **Each output cites its input.** A spec cites its CAP/BR/NFR/ADR IDs; a ticket cites its spec; a PR cites its ticket ([[docs/sdlc/artifacts#IDs and traceability|IDs and traceability]]).
-2. **The next role loads the artifact, not the chat.** Before coding, the session reads the ticket, the spec and the ADRs it names. Before a gate, `/gate` reads the evidence files.
+2. **The next role loads the artifact, not the chat.** Before coding, the session reads the ticket, the spec and the ADRs it names. At a gate, `/gate-check` reads the evidence files and is told nothing else.
 3. **Agents augment the source of truth; they never overwrite it.** Approved artifacts change only with your OK (the approved-docs hook asks). A disagreement found during build becomes a spec discrepancy, not a quiet edit.
 4. **One owner per artifact at a time.** When two sessions run in parallel, they work on different tickets in different worktrees, never on the same file.
 

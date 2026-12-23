@@ -2,6 +2,44 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.11.0: 2026-12-23
+
+Lessons from a Requirements phase that needed far too many gate runs, and from two fresh checks of a Gate 1 that had already passed. The gate was doing work the drafting steps should have done, it was checked by the session that made the fixes, its checklist changed while it was in use, and the user had to turn the loop by hand. Gates, phases and the seed all change, so the version bumps minor. The reasons and the rejected options are in [[docs/sdlc/decisions/0007-gate-checks-run-fresh|0007]] and [[docs/sdlc/decisions/0008-requirements-settle-less|0008]].
+
+**How a gate runs**
+
+- **[[docs/sdlc/gates|gates.md]]**: new "Running a gate". `/gate-check <N>` checks a gate in a fresh read-only subagent, and `/gate <N>` records the approval that only you give. One session runs the loop: two checks in the first run, one in each later run, until no finding blocks, with a limit of three runs that have blocking findings.
+- Findings get one of nine categories, which decide who handles them and whether they block. An item that can be read two ways gets the verdict "unclear", and you pick the reading.
+- Each gate's evidence splits into **Approves** (its status changes) and **Reads** (needed, never approved there). The carry-forward notes, the brief, the glossary and other artifacts the items already relied on are now listed.
+- The approval commit also updates the status in the root `README.md` (G1, G2, G3 and G6) and the Created column in the artifact map.
+- **Process lessons wait for the retro**, and the approved ones are promoted together ([[docs/sdlc/README#Improving the process|README › Improving the process]]). There is now a retro after G1, G2 and G3, before the next phase. [[docs/sdlc/templates/retro|templates/retro.md]] covers a phase and records gate runs.
+
+**Checklists**
+
+- **G1**: "headline level", "key terms" and "early" are defined, each with an example. New item: the brief matches the sources it cites, and no warning from them is dropped.
+- **G2**: a rule names at least one capability that owns it, and the complete list is no longer checked here.
+- **G4**: new item: the spec cites every business rule that applies to its capability.
+- **G2, G3 and G4**: new item: terms are used as the glossary defines them, and you decide which side changes when they aren't.
+
+**Phases**
+
+- **[[docs/sdlc/phases/01-discovery|Phase 1]]**: the definitions above, matching the brief to its sources, and a retro step. [[docs/sdlc/templates/brief|templates/brief.md]] says the same.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: grilled and drafted one functional area at a time, each with a self-check and a phase work item in the tracker. New depth test: detail inside one capability goes to the carry-forward notes for Phase 4. A rule is written only in the requirements, and the PRD cites it by ID with a short name. The [[docs/sdlc/templates/prd|PRD]] and [[docs/sdlc/templates/requirements|requirements]] templates say the same.
+- **[[docs/sdlc/phases/03-design|Phase 3]]**: a retro step, and glossary updates in the same change as the decision.
+- **[[docs/sdlc/phases/04-planning|Phase 4]]**: step 1 matches every rule to the capability. The test for when a rule applies, including rules that define a quantity and capabilities that only present others' actions, moves here from Phase 2.
+- **Phases [[docs/sdlc/phases/00-setup|0]], [[docs/sdlc/phases/05-build|5]] and [[docs/sdlc/phases/06-verify-release|6]]**: the setup steps and the gate steps match.
+
+**Other docs**
+
+- **[[docs/sdlc/operating-model|operating-model.md]]**, **[[docs/sdlc/decision-rights|decision-rights.md]]**, **[[docs/sdlc/artifacts|artifacts.md]]** and **[[docs/sdlc/tooling|tooling.md]]** (which adds phase work items to the tracker contract) match the above. **[[docs/sdlc/glossary|glossary.md]]** gains gate check, blocking finding and phase work item.
+
+**Seed, copy again** ([[docs/sdlc/README#Sharing changes between projects|how]]):
+
+- `seed/claude/skills/gate/` changed; `seed/claude/skills/gate-check/` and `seed/claude/agents/gate-checker.md` are new.
+- `seed/AGENTS.md`: new rules for gates and for naming what an ID means, and the process-lesson rule says a lesson found at a gate waits for the retro.
+
+**Projects in the middle of a phase**: artifacts already approved stay approved. "Applies to" lists that are already complete can stay as they are.
+
 ## 0.10.1: 2026-12-19
 
 A clarification to G2. 0.10.0 asks that every action a rule describes appear in the stories and acceptance criteria, but doesn't say what counts as appearing. A criterion that checks only that the action is refused names it but never checks that it works, and a broad story ("manage my orders") could be read as including any action or none. Read loosely, the item passes actions that no spec would build. Read strictly, it fails stories that plainly include the action. Either way, the result depends on who reviews. No step, gate or tool changes.

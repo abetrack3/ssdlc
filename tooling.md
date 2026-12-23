@@ -49,7 +49,7 @@ flowchart TB
     end
 
     subgraph GATE["EVERY GATE"]
-        G1["/gate N"]
+        G1["/gate-check N, then /gate N"]
     end
 
     subgraph CTX["CONTEXT RETRIEVAL (all phases)"]
@@ -87,6 +87,8 @@ flowchart TB
 | 0 Git safety | permissions in `.claude/settings.json`; `git-guardrails-claude-code` if more is needed | project config / user skill |
 | 1 Grill the idea, build the glossary | `/grill-with-docs` (`grilling` + `domain-modeling`) | user skill |
 | 1 Research | `/research` | user skill |
+| 2 Grill one functional area | `/grill-with-docs` | user skill |
+| 2 Track the phase by area | phase work items in the tracker ([[docs/sdlc/tooling#Tracker contract\|Tracker contract]]) | project choice |
 | 2 Stress-test requirements | `/grill-me` | user skill |
 | 3 ADRs | `domain-modeling` | user skill |
 | 3 Answer a design question with throwaway code | `/prototype` | user skill |
@@ -102,10 +104,11 @@ flowchart TB
 | 5 Long multi-part work | `unlazy` | user skill |
 | 5 Isolation for parallel tickets | `using-git-worktrees` | user skill |
 | 5 Finishing a branch | `finishing-a-development-branch` | user skill |
-| 5 Feature retro | `/retro` | user skill |
+| 5 Feature retro (optional after a phase) | `/retro` | user skill |
 | 6 Release record, rollback plan | [[docs/sdlc/templates/release\|templates/release.md]] | template |
 | 7 Runbooks, incidents | [[docs/sdlc/templates/runbook\|runbook.md]], [[docs/sdlc/templates/incident\|incident.md]] | templates |
-| Any gate | `/gate <N>` | project skill (`.claude/skills/gate/`) |
+| Any gate: check | `/gate-check <N>`, in the `gate-checker` subagent | project skill and agent (`.claude/skills/gate-check/`, `.claude/agents/gate-checker.md`) |
+| Any gate: approval | `/gate <N>`, started only by you | project skill (`.claude/skills/gate/`) |
 | Any session handover | `/handoff` | user skill |
 | Any code lookup | Grep, Glob, ripgrep (see [[docs/sdlc/tooling#Context retrieval policy\|Context retrieval policy]]) | built-in |
 
@@ -270,6 +273,7 @@ The planning flow uses these operations, whichever tracker holds the tickets ([[
 |---|---|---|
 | Create and read a ticket | `/to-spec`, `/to-tickets`, `/implement`, `/triage` | — (required) |
 | A spec with its tickets as children | `/to-spec`, `/to-tickets` | `Part of <spec>` at the top of each ticket |
+| Phase work items: one for the phase, a child per functional area, each moved to done when its area is finished | Phase 2 | `Part of <phase item>` at the top of each child; on the local tracker, a `.scratch/phase-2/` folder with one file per area |
 | Blocking between tickets | `/to-tickets`, `/wayfinder`, Definition of Ready | `Blocked by: <ticket>, <ticket>` at the top of the ticket |
 | The five triage labels | `/triage` | A `Status:` line (local tracker) |
 | States from backlog to done | `/triage`, `/wayfinder`, Phase 5 | A `Status:` line (local tracker) |
@@ -340,4 +344,6 @@ When a candidate tool is adopted, hide any of its skills that compete with an ad
 
 - `settings.json`: permissions (`git push` asks; force push, `reset --hard`, `git clean` and `rm -rf` are denied), the approved-docs hook, and skill overrides
 - `hooks/guard-approved-docs.mjs`: asks before Edit/Write touches a markdown file whose frontmatter is `status: approved` or `status: accepted`. It doesn't see edits made through shell commands.
-- `skills/gate/`: the `/gate <N>` checker
+- `skills/gate-check/`: `/gate-check <N>`, which agents may run. It checks a gate and reports, and changes nothing
+- `agents/gate-checker.md`: the read-only subagent `/gate-check` runs in, with only Read, Grep and Glob
+- `skills/gate/`: `/gate <N>`, which records the approval. Only you can start it (`disable-model-invocation`)

@@ -1,5 +1,5 @@
 ---
-version: 0.10.1
+version: 0.11.0
 maturity: draft
 ---
 
@@ -30,9 +30,9 @@ The words the process uses, such as code host, tracker, ticket, gate and PR, eac
 | #   | Phase                                                    | Question it answers                     | Main outputs                                   | Gate            |
 | --- | -------------------------------------------------------- | --------------------------------------- | ---------------------------------------------- | --------------- |
 | 0   | [[docs/sdlc/phases/00-setup\|Setup]]                     | Is the factory ready to run?            | repo, tracker, guardrails, agent config        | setup checklist |
-| 1   | [[docs/sdlc/phases/01-discovery\|Discovery]]             | Is this worth building, and for whom?   | brief, glossary                                | G1 Business     |
-| 2   | [[docs/sdlc/phases/02-requirements\|Requirements]]       | What must it do, and how well?          | PRD, requirements (lightweight SRS)            | G2 Requirements |
-| 3   | [[docs/sdlc/phases/03-design\|Design]]                   | How will it be structured and used?     | architecture, ADRs, UX flows, test strategy    | G3 Design       |
+| 1   | [[docs/sdlc/phases/01-discovery\|Discovery]]             | Is this worth building, and for whom?   | brief, glossary, retro                         | G1 Business     |
+| 2   | [[docs/sdlc/phases/02-requirements\|Requirements]]       | What must it do, and how well?          | PRD, requirements (lightweight SRS), retro     | G2 Requirements |
+| 3   | [[docs/sdlc/phases/03-design\|Design]]                   | How will it be structured and used?     | architecture, ADRs, UX flows, test strategy, retro | G3 Design   |
 | 4   | [[docs/sdlc/phases/04-planning\|Planning]]               | What exactly is the next slice?         | feature spec, tickets                          | G4 Task         |
 | 5   | [[docs/sdlc/phases/05-build\|Build]]                     | Does the slice work and match its spec? | code, tests, PR, retro                         | G5 Quality      |
 | 6   | [[docs/sdlc/phases/06-verify-release\|Verify & release]] | Is it safe to put in front of users?    | release record, rollback plan, deployed build  | G6 Release      |
@@ -198,6 +198,10 @@ Triggers are evidence, not feelings. Examples: "two of the last three retros lis
 4. Implement and verify: small increments, tests run on every step.
 5. Review and merge: read the diff, the test evidence and the acceptance-criteria coverage, then merge only after G5.
 
+**Per gate:** one session runs the gate loop ([[docs/sdlc/gates#Running a gate|gates.md › Running a gate]]). Fresh read-only checks find the problems, the session fixes what needs no decision, and you answer the rest and approve.
+
+**Per phase and per feature:** a retro after G1, G2 and G3, before the next phase starts, and after the last ticket of each feature.
+
 **Weekly (30 minutes):** review the roadmap (PRD priorities), open questions in artifacts, accepted risks, ADRs that may need revisiting, technical debt, failing or flaky tests, CI health, merged PRs whose tickets aren't done in the tracker, and how well the AI tooling is working (where did agents waste time this week?). Anything that changes the process goes through [[docs/sdlc/README#Improving the process|Improving the process]].
 
 ## Is the process working?
@@ -239,11 +243,12 @@ You are running two projects at once: **A**, the product, and **B**, the process
 
 ## Improving the process
 
-1. After the last ticket of each feature, write the retro with [[docs/sdlc/templates/retro|templates/retro.md]] to the project's `docs/retros/`, and run `/retro` for environment improvements ([[docs/sdlc/phases/05-build#Steps|Phase 5, step 9]]).
-2. For each **process lesson**, edit the relevant doc here, bump `version` above, and add a [[docs/sdlc/CHANGELOG|CHANGELOG.md]] entry. While the version is `0.x`, every change bumps the minor or patch number; from `1.0.0`, a changed phase or gate is major, a changed step or tool is minor, and wording is patch.
-3. A lesson that changes a phase, gate or tool choice also gets a record in `decisions/` using [[docs/sdlc/templates/process-decision|templates/process-decision.md]].
-4. Update the `maturity:` of each phase doc you used.
-5. Process changes are proposed by agents and approved by you ([[docs/sdlc/decision-rights|decision-rights.md]]).
+1. Write a retro with [[docs/sdlc/templates/retro|templates/retro.md]] to the project's `docs/retros/` after each of G1, G2 and G3, before the next phase starts, and after the last ticket of each feature. After a feature, also run `/retro` for environment improvements ([[docs/sdlc/phases/05-build#Steps|Phase 5, step 9]]); after a phase it is optional. Phase 0 has no retro.
+2. **A process lesson found at a gate waits.** Save it to that phase's or feature's retro file, creating the file if needed, and go on with the gate under the process as it stands. Changing a checklist while a gate uses it makes earlier passes count for nothing. The one exception is an item that can't get a verdict: you pick how to read it for this gate, and the wording fix still waits. At G6, the lesson goes into the retro of the last feature in the release.
+3. At the retro, you decide each **process lesson**. Promote the approved ones together, as one process change: edit the relevant docs here, bump `version` above once, and add one [[docs/sdlc/CHANGELOG|CHANGELOG.md]] entry. While the version is `0.x`, every change bumps the minor or patch number; from `1.0.0`, a changed phase or gate is major, a changed step or tool is minor, and wording is patch.
+4. A lesson that changes a phase, gate or tool choice also gets a record in `decisions/` using [[docs/sdlc/templates/process-decision|templates/process-decision.md]].
+5. Update the `maturity:` of each phase doc you used.
+6. Process changes are proposed by agents and approved by you ([[docs/sdlc/decision-rights|decision-rights.md]]).
 
 ### Sharing changes between projects
 
@@ -260,7 +265,7 @@ Both `main` branches are protected, so every change arrives through a pull reque
 - `phases/`: one file per phase (00–07): purpose, entry criteria, roles, steps with tools, outputs, done-when, gate, failure modes, lessons
 - [[docs/sdlc/artifacts|artifacts.md]]: every document type, what this process keeps, who produces and consumes it, IDs and traceability
 - [[docs/sdlc/operating-model|operating-model.md]]: how agents, skills and tools map onto roles, and how work is handed off
-- [[docs/sdlc/gates|gates.md]]: gate flow, checklists, Definition of Ready and Done, change control
+- [[docs/sdlc/gates|gates.md]]: gate flow, how a gate is checked and approved, checklists, Definition of Ready and Done, change control
 - [[docs/sdlc/decision-rights|decision-rights.md]]: what agents may do alone and what needs you
 - [[docs/sdlc/tooling|tooling.md]]: which tool at which step, every tool considered, context retrieval policy, installs
 - [[docs/sdlc/glossary|glossary.md]]: the process's words, one meaning each, and the words to avoid
