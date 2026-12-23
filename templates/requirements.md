@@ -5,13 +5,13 @@ approved:
 
 # Requirements: {product name}
 
-The lightweight SRS: rules and qualities the system must have, independent of how it's built. Capabilities live in the PRD.
+The lightweight SRS: rules and qualities the system must have, independent of how it's built. Capabilities live in the PRD. A rule is written only here; the PRD cites it by ID with a short name.
 
 ## Business rules
 
 | ID | Rule | Applies to |
 |---|---|---|
-| BR-01 | {a rule the domain imposes, e.g. limits, calculations, ordering} | CAP-xx |
+| BR-01 | {a rule the domain imposes, e.g. limits, calculations, ordering; it passes Phase 2's depth test} | {at least one CAP-xx that owns it: a starting point, not a complete list. Phase 4 matches every rule to each capability} |
 
 ## Non-functional requirements
 

@@ -1,15 +1,14 @@
 ---
 name: gate
-description: "Check a phase gate's evidence against docs/sdlc/gates.md and record your approval. Usage: /gate <1-6>"
+description: "Show the result of a phase gate's check and record your approval. Usage: /gate <1-6>"
 disable-model-invocation: true
 ---
 
-Run gate **$ARGUMENTS** of the process. The agent checks; the user decides.
+Record the user's decision on gate **$ARGUMENTS**. Agents check; only the user decides. If no gate number was given, ask for one.
 
-1. **Load the gate**: read the `G$ARGUMENTS` section of [[docs/sdlc/gates|docs/sdlc/gates.md]] and the phase doc it belongs to in `docs/sdlc/phases/`. If no gate number was given, ask for one.
-2. **Check every item**: for each checklist item, open the evidence artifacts and give a verdict of **pass**, **fail** or **n/a**, citing the file and section that justify it. Base each verdict on the artifact's actual text, not on what was discussed. A verdict without a citation counts as fail.
-3. **Report**: show a table (item | verdict | evidence | fix needed), then list the open questions from the artifacts. Recommend approve, approve with accepted risks, or revise. The step is done when every item has a cited verdict.
-4. **Record the decision**: wait for the user's explicit decision.
-   - **Approve**: set `status: approved` and `approved: <today>` in each evidence artifact's frontmatter (ADRs: `status: accepted`). For approval with accepted risks, also mark those items as "accepted risk" in the artifact's Open questions.
+1. **Get the check result**: read "Running a gate" in [[docs/sdlc/gates|docs/sdlc/gates.md]]. If the gate loop hasn't ended in this session, or the artifacts changed since its last check in a way the final report doesn't list, run the loop now with `/gate-check $ARGUMENTS`. Never check the items yourself.
+2. **Show the final report**: verdicts with their evidence, fixes made since the last check, accepted risks, process lessons saved, and notes moved to a later phase. Name what every ID means. Recommend approve, approve with accepted risks, or revise.
+3. **Record the decision**: wait for the user's explicit decision. Starting this skill isn't an approval.
+   - **Approve**: make one approval commit. Set `status: approved` and `approved: <today>` in the frontmatter of each artifact on the gate's **Approves** line (ADRs: `status: accepted`), and in nothing on its **Reads** line. For approval with accepted risks, also mark those items as "accepted risk" in the artifact's Open questions. At G1, G2, G3 and G6, update the status in the root `README.md`. Mark each artifact approved for the first time as created in `docs/README.md`.
    - **Revise**: leave statuses unchanged and list the fixes as next steps.
-5. **Process lesson**: if a checklist item proved useless, missing or ambiguous, propose a change to [[docs/sdlc/gates|docs/sdlc/gates.md]] with a [[docs/sdlc/CHANGELOG|CHANGELOG.md]] entry.
+4. **Next**: after G1, G2 or G3, start the phase's retro, where the saved process lessons are decided. Don't change `docs/sdlc/` during the gate.

@@ -56,7 +56,8 @@ flowchart TB
     CS["9. Coding standards<br/>CODING_STANDARDS.md"]
     P{"Open question that paper<br/>can't settle?"}
     PR["/prototype: answer it,<br/>keep only the decision"]
-    G3{"10. /gate 3"}
+    G3{"10. Gate 3"}
+    RT["11. Retro; promote<br/>process lessons"]
     OUT(["Approved design: commands into<br/>AGENTS.md, then Phase 4"])
 
     IN --> A1
@@ -68,7 +69,7 @@ flowchart TB
     A5 --> T1
     T1 --> CS --> G3
     G3 -->|"Revise"| A1
-    G3 -->|"Approve"| OUT
+    G3 -->|"Approve"| RT --> OUT
 ```
 
 1. **Context and components**: write [[docs/architecture|docs/architecture.md]] from [[docs/sdlc/templates/architecture|../templates/architecture.md]]. Start with a context diagram (the system, its users and external systems: C4 level 1) and a container diagram (deployable parts and data stores: C4 level 2), in Mermaid. Read the carry-forward notes under Phase 3 first: each one is taken up in the architecture, an ADR, the UX flows or the test strategy, with where it went, or is dropped with your OK.
@@ -80,7 +81,10 @@ flowchart TB
 7. **Wireframes**: for screens where the layout itself is a risk, sketch a wireframe or build a throwaway `/prototype`. Visual design (palette, type, components) waits for Level 3, unless the product's value is mostly visual.
 8. **Test strategy**: write `docs/quality/test-strategy.md` from [[docs/sdlc/templates/test-strategy|../templates/test-strategy.md]]: test levels and what each covers, the test runner, seams agents should test at, how NFRs are checked, and what runs in CI on every PR versus before a release.
 9. **Coding standards**: write `CODING_STANDARDS.md` at the repository root from [[docs/sdlc/templates/coding-standards|../templates/coding-standards.md]]: the stack conventions, the architectural boundaries, and the testing and security conventions this design implies. It brings in the Phase 5 coding rules by reference. `/code-review` reads this file for its Standards axis, so a rule that isn't written here (or enforced by a tool) isn't reviewed.
-10. **Gate**: run `/gate 3`. Then add the stack's install, run, test, typecheck and lint commands to [[AGENTS|AGENTS.md]], and fill its stack, coding standards pointer, constraints and testing sections ([[docs/sdlc/phases/00-setup#What AGENTS.md must contain|Phase 0 › What AGENTS.md must contain]]).
+10. **Gate**: run the gate loop for Gate 3 ([[docs/sdlc/gates#Running a gate|gates.md › Running a gate]]). When it ends, you decide with `/gate 3`. Once it is approved, add the stack's install, run, test, typecheck and lint commands to [[AGENTS|AGENTS.md]], and fill its stack, coding standards pointer, constraints and testing sections ([[docs/sdlc/phases/00-setup#What AGENTS.md must contain|Phase 0 › What AGENTS.md must contain]]).
+11. **Retro**: before the next phase starts, write `docs/retros/YYYY-MM-DD-phase-3-design.md` from [[docs/sdlc/templates/retro|../templates/retro.md]], or finish the file the gate started, and decide its process lessons. The approved ones are promoted together, as one process change ([[docs/sdlc/README#Improving the process|Improving the process]]). `/retro` is optional here. The retro comes now because the next phase should run on the corrected process.
+
+Use terms as the glossary defines them. When a design decision changes what a term means, update the glossary in the same change (an approved meaning needs your OK).
 
 When a design question can't be settled on paper at any step, run `/prototype` to answer it with throwaway code, then record the decision. Keep only the decision, not the prototype.
 
@@ -102,12 +106,13 @@ When a design question can't be settled on paper at any step, run `/prototype` t
 | Test strategy | `docs/quality/test-strategy.md` | [[docs/sdlc/templates/test-strategy\|test-strategy.md]] |
 | Coding standards | `CODING_STANDARDS.md` (repo root) | [[docs/sdlc/templates/coding-standards\|coding-standards.md]] |
 | AGENTS.md commands and stack | [[AGENTS\|AGENTS.md]] | — |
+| Phase retro | `docs/retros/YYYY-MM-DD-phase-3-design.md` | [[docs/sdlc/templates/retro\|retro.md]] |
 
 Next consumers: the planner (Phase 4), the developer and reviewer (Phase 5), the release engineer (Phase 6).
 
 ## Done when
 
-Every NFR maps to a design element, the stack ADR is accepted, the threat list covers every boundary, every Must capability has a user flow, the test strategy and `CODING_STANDARDS.md` exist, the walking skeleton is described, every carry-forward note under Phase 3 is taken up or dropped, Gate 3 is approved, and AGENTS.md has the stack commands.
+Every NFR maps to a design element, the stack ADR is accepted, the threat list covers every boundary, every Must capability has a user flow, the test strategy and `CODING_STANDARDS.md` exist, the walking skeleton is described, every carry-forward note under Phase 3 is taken up or dropped, Gate 3 is approved, AGENTS.md has the stack commands, and the phase's retro is written with its lessons decided.
 
 ## Gate
 

@@ -40,7 +40,7 @@ flowchart TB
     SD["5. Spec discrepancy flow"]
     V["6. Tests, typecheck, lint pass;<br/>/code-review; /security-review if required"]
     PR["7. Push, open PR with evidence;<br/>CI green"]
-    G5{"8. /gate 5"}
+    G5{"8. Gate 5"}
     M["Merge"]
     R{"Last ticket of the feature?"}
     RT["9. Retro file and /retro;<br/>promote lessons"]
@@ -63,9 +63,9 @@ flowchart TB
 5. **Spec discrepancy**: when the agent finds the spec is wrong or incomplete, it stops and follows the flow below.
 6. **Verify**: tests, typecheck and lint pass locally. `/code-review` findings are fixed or listed for you: its Spec axis checks the diff against the spec, and its Standards axis against `CODING_STANDARDS.md` plus a baseline of code smells. Run `/security-review` when the change touches authentication, authorisation, personal data, payments, secrets or an external boundary. Use `verification-before-completion` before claiming done, and `unlazy` when the ticket has several independent outcomes.
 7. **PR**: push (you approve the push), open a PR using the template (ticket, spec IDs, what changed, evidence, discrepancies), and confirm CI is green. The Ticket section says `Closes <ticket>`, so the merge closes the ticket: the code host does it for its own issues, and a separate tracker does it the way `docs/toolchain.md` records ([[docs/sdlc/tooling#Tracker contract|Tracker contract]]). With the local tracker, the PR sets the ticket file's `Status:` to done itself.
-8. **Gate**: run `/gate 5`. Merge only after you approve. Then check the ticket reached done. If the project closes tickets with an agent step after the merge ([[docs/sdlc/decisions/0005-tracker-apart-from-code-host|0005]], Decision 4), the agent now moves each ticket the PR closes to done through its tracker access path, and comments with the PR's link.
+8. **Gate**: run the gate loop for Gate 5 ([[docs/sdlc/gates#Running a gate|gates.md › Running a gate]]). When it ends, you decide with `/gate 5`. Merge only after you approve. Then check the ticket reached done. If the project closes tickets with an agent step after the merge ([[docs/sdlc/decisions/0005-tracker-apart-from-code-host|0005]], Decision 4), the agent now moves each ticket the PR closes to done through its tracker access path, and comments with the PR's link.
 9. **Retro** (after the last ticket of a feature), in two parts:
-   1. **Process retro**: write `docs/retros/YYYY-MM-DD-<feature>.md` from [[docs/sdlc/templates/retro|../templates/retro.md]] with the agent: what was delivered, friction, the four "is the process working?" answers, and process lessons. Promote each lesson ([[docs/sdlc/README#Improving the process|Improving the process]]).
+   1. **Process retro**: write `docs/retros/YYYY-MM-DD-<feature>.md` from [[docs/sdlc/templates/retro|../templates/retro.md]] with the agent: what was delivered, friction, the four "is the process working?" answers, and process lessons. The file may already exist, with lessons saved at this feature's gates. Promote the approved lessons together, as one process change ([[docs/sdlc/README#Improving the process|Improving the process]]).
    2. **Environment retro**: run `/retro` on the feature's sessions. It proposes improvements to the agent's environment (navigation pointers, automated checks, `CODING_STANDARDS.md` rules, AGENTS.md trimming) and writes no file itself. Apply the ones you accept, and record them under "Environment changes" in the retro file.
 
 When something is broken or failing, use `diagnosing-bugs`: reproduce, find the root cause, fix it once where it starts, add a regression test.

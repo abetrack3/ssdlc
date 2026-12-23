@@ -141,7 +141,7 @@ The standard document types, what each answers, and how this process covers it. 
 | Feature specs and tickets | The contract for each feature and slice | 4 |
 | Release records | Notes, deployment steps, rollback plan, acceptance results | 6 |
 | Runbooks and incident reports | Operational procedures and what happened | 7 |
-| Retros | Process lessons | end of each feature |
+| Retros | What to keep and change, and process lessons | after G1, G2 and G3, and at the end of each feature |
 
 **Create when justified.** A separate BRD, a full SRS, formal business process models, a separate RTM, or detailed interface specifications. Create one when at least one of these holds, and record the reason in the brief or requirements' Open questions:
 
@@ -195,6 +195,7 @@ flowchart LR
     E --> RR["Release record<br/>lists PRs and CAPs shipped"]
 ```
 
+- **Rules are matched to a capability in its spec.** "Applies to" in the requirements names at least one owner per rule, and Phase 4 finds the rest ([[docs/sdlc/phases/04-planning#Matching the rules|Matching the rules]]).
 - Capabilities: `CAP-01`…; business rules: `BR-01`…; NFRs: `NFR-01`…; ADRs: `docs/adr/NNNN-slug.md`.
 - A feature spec names its CAP and every BR, NFR and ADR it depends on. A ticket names its spec. A PR names its ticket. A release record names the PRs and CAPs it ships.
 - Going the other way ("what covers NFR-04?") is a search for the ID. When that search stops being enough, create a separate RTM.
@@ -206,11 +207,11 @@ A reference layout. Create folders only when a phase produces their first real a
 ```text
 project/
 ├── AGENTS.md                      agent instruction manual (Phase 0, commands added at G3)
-├── README.md                      what the product is, how to run it
+├── README.md                      what the product is, its status, how to run it
 ├── GLOSSARY.md                    domain terms (Phase 1 onwards)
 ├── CODING_STANDARDS.md            read by /code-review (Phase 3)
 ├── docs/
-│   ├── README.md                  map of product artifacts
+│   ├── README.md                  map of product artifacts, with which exist
 │   ├── toolchain.md               code host, CI, tracker and how they are wired (Phase 0)
 │   ├── sdlc/                      this process (project-agnostic)
 │   ├── product/
@@ -225,12 +226,15 @@ project/
 │   ├── releases/vX.Y.Z.md         Phase 6
 │   ├── ops/runbooks/<task>.md     Phase 7
 │   ├── ops/incidents/YYYY-MM-DD-<slug>.md   Phase 7
-│   └── retros/YYYY-MM-DD-<feature>.md       end of each feature
+│   └── retros/YYYY-MM-DD-<feature>.md       end of each feature;
+│                                  YYYY-MM-DD-phase-N-<name>.md after G1, G2 and G3
 ├── .scratch/<feature>/            local tracker: spec.md, issues/NN-slug.md (committed)
 ├── src/ or apps/, tests/          code, decided by the stack ADR
 └── <code host and CI config>      PR template, CI pipelines, any tracker sync job;
                                    paths set by the host and CI (docs/toolchain.md)
 ```
+
+**Two files say where the project stands**: the status in the root `README.md` and the Created column in the artifact map, `docs/README.md`. The gate approval updates both in its own commit ([[docs/sdlc/gates#The approval|gates.md › The approval]]), so they don't fall behind the phases.
 
 The toolchain record holds the project's platform facts, so the process never has to ([[docs/sdlc/decisions/0006-process-names-needs-project-names-vendors|0006]]).
 

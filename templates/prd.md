@@ -15,24 +15,24 @@ Source: [[docs/product/brief|docs/product/brief.md]] (approved {date})
 
 | ID | Capability | Area | Priority | Brief link |
 |---|---|---|---|---|
-| CAP-01 | {short name} | {area} | Must | {problem / metric it serves} |
+| CAP-01 | {short name} | {area} | Must | {part of the brief it comes from: problem, metric, Scope item…} |
 
-Priority: Must (first release fails without it), Should, Could, Won't (this release).
+Priority: Must (first release fails without it), Should, Could, Won't (this release). A Won't capability needs only its row here; its section is written when it is promoted.
 
 ## CAP-01: {name}
 
-**Why:** {which problem or success metric it serves}
+**Why:** {which part of the brief it serves}
 
 **User stories**
 
 1. As a {user}, I want {capability}, so that {benefit}.
 
-**Acceptance criteria** (observable, pass/fail; include at least one failure or edge case)
+**Acceptance criteria** (observable, pass/fail; include at least one failure or edge case; every story's promise is checked by at least one criterion; a criterion that uses a rule's value cites the rule beside it)
 
 - [ ] Given {context}, when {action}, then {result}.
 - [ ] Given {error context}, when {action}, then {result}.
 
-**Notes:** {related BR / NFR IDs, edge cases already known}
+**Notes:** {the BRs and NFRs it uses, each as an ID with a short name, for example "BR-04, the refund window". Don't restate the rule: it is written only in the requirements. Known edge cases inside this capability go to the carry-forward notes under Phase 4.}
 
 ## User journeys (optional)
 

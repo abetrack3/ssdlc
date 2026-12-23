@@ -40,7 +40,7 @@ flowchart TB
     S6["6. Rollback plan, rehearsed"]
     S7["7. Monitoring for changed areas"]
     S8["8. Release notes"]
-    G6{"9. /gate 6"}
+    G6{"9. Gate 6"}
     FIX["Fix through Phase 5,<br/>or drop the PR from the release"]
     D["10. Deploy to production"]
     SM{"11. Smoke test passes?"}
@@ -61,7 +61,7 @@ flowchart TB
 6. **Rollback plan**: write how to undo the release: redeploy the previous version (the exact command or pipeline), reverse or compensate each migration, and switch off any feature flag. Rehearse it on staging once and record the result.
 7. **Monitoring**: make sure errors, performance and key product signals for the changed areas are visible (Phase 7) and that an alert exists for anything that would hurt users.
 8. **Release notes**: write user-facing notes: what's new, what changed, known issues. Write in the users' terms, not ticket titles.
-9. **Gate**: run `/gate 6`. Blockers go back to Phase 5 as tickets, or the PR is dropped from this release and the checks re-run.
+9. **Gate**: run the gate loop for Gate 6 ([[docs/sdlc/gates#Running a gate|gates.md › Running a gate]]). When it ends, you decide with `/gate 6`. Blockers go back to Phase 5 as tickets, or the PR is dropped from this release and the checks re-run.
 10. **Deploy to production**: follow the deployment steps in the release record. You approve this step.
 11. **Smoke test**: run the post-deploy smoke checks (the release record lists them: the critical path for each CAP, health endpoints, error rate). If they fail, roll back immediately using the plan, then write an incident report (Phase 7).
 12. **Tag and close**: tag the commit `vX.Y.Z`, mark the release record complete, and publish the notes.

@@ -2,6 +2,116 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.11.1: 2026-12-23
+
+Three lessons from the first run of the new gate check. The check ran right after the seed was copied, before the read-only agent was loaded, so it went ahead in an agent that could write files. Two G1 items could also be read two ways. No phase or gate is added.
+
+- **`seed/claude/skills/gate-check/`**: the check stops, with no verdicts, when it isn't running as the read-only `gate-checker` agent. **Copy this file again.**
+- **[[docs/sdlc/gates|gates.md]]**: "Running a gate" says what a stopped check means. In G1, a Scope item may add a short clause that explains the capability, and an engineering limit stated by a source may go to the carry-forward notes instead of the brief.
+- **[[docs/sdlc/phases/01-discovery|Phase 1]]** step 3 and **[[docs/sdlc/templates/brief|templates/brief.md]]** say the same about G1.
+- **[[docs/sdlc/phases/00-setup|Phase 0]]** step 8 and **[[docs/sdlc/README#Sharing changes between projects|README]]**: start a new session after copying the seed, so the agent is loaded.
+
+## 0.11.0: 2026-12-23
+
+Lessons from a Requirements phase that needed far too many gate runs, and from two fresh checks of a Gate 1 that had already passed. The gate was doing work the drafting steps should have done, it was checked by the session that made the fixes, its checklist changed while it was in use, and the user had to turn the loop by hand. Gates, phases and the seed all change, so the version bumps minor. The reasons and the rejected options are in [[docs/sdlc/decisions/0007-gate-checks-run-fresh|0007]] and [[docs/sdlc/decisions/0008-requirements-settle-less|0008]].
+
+**How a gate runs**
+
+- **[[docs/sdlc/gates|gates.md]]**: new "Running a gate". `/gate-check <N>` checks a gate in a fresh read-only subagent, and `/gate <N>` records the approval that only you give. One session runs the loop: two checks in the first run, one in each later run, until no finding blocks, with a limit of three runs that have blocking findings.
+- Findings get one of nine categories, which decide who handles them and whether they block. An item that can be read two ways gets the verdict "unclear", and you pick the reading.
+- Each gate's evidence splits into **Approves** (its status changes) and **Reads** (needed, never approved there). The carry-forward notes, the brief, the glossary and other artifacts the items already relied on are now listed.
+- The approval commit also updates the status in the root `README.md` (G1, G2, G3 and G6) and the Created column in the artifact map.
+- **Process lessons wait for the retro**, and the approved ones are promoted together ([[docs/sdlc/README#Improving the process|README › Improving the process]]). There is now a retro after G1, G2 and G3, before the next phase. [[docs/sdlc/templates/retro|templates/retro.md]] covers a phase and records gate runs.
+
+**Checklists**
+
+- **G1**: "headline level", "key terms" and "early" are defined, each with an example. New item: the brief matches the sources it cites, and no warning from them is dropped.
+- **G2**: a rule names at least one capability that owns it, and the complete list is no longer checked here.
+- **G4**: new item: the spec cites every business rule that applies to its capability.
+- **G2, G3 and G4**: new item: terms are used as the glossary defines them, and you decide which side changes when they aren't.
+
+**Phases**
+
+- **[[docs/sdlc/phases/01-discovery|Phase 1]]**: the definitions above, matching the brief to its sources, and a retro step. [[docs/sdlc/templates/brief|templates/brief.md]] says the same.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: grilled and drafted one functional area at a time, each with a self-check and a phase work item in the tracker. New depth test: detail inside one capability goes to the carry-forward notes for Phase 4. A rule is written only in the requirements, and the PRD cites it by ID with a short name. The [[docs/sdlc/templates/prd|PRD]] and [[docs/sdlc/templates/requirements|requirements]] templates say the same.
+- **[[docs/sdlc/phases/03-design|Phase 3]]**: a retro step, and glossary updates in the same change as the decision.
+- **[[docs/sdlc/phases/04-planning|Phase 4]]**: step 1 matches every rule to the capability. The test for when a rule applies, including rules that define a quantity and capabilities that only present others' actions, moves here from Phase 2.
+- **Phases [[docs/sdlc/phases/00-setup|0]], [[docs/sdlc/phases/05-build|5]] and [[docs/sdlc/phases/06-verify-release|6]]**: the setup steps and the gate steps match.
+
+**Other docs**
+
+- **[[docs/sdlc/operating-model|operating-model.md]]**, **[[docs/sdlc/decision-rights|decision-rights.md]]**, **[[docs/sdlc/artifacts|artifacts.md]]** and **[[docs/sdlc/tooling|tooling.md]]** (which adds phase work items to the tracker contract) match the above. **[[docs/sdlc/glossary|glossary.md]]** gains gate check, blocking finding and phase work item.
+
+**Seed, copy again** ([[docs/sdlc/README#Sharing changes between projects|how]]):
+
+- `seed/claude/skills/gate/` changed; `seed/claude/skills/gate-check/` and `seed/claude/agents/gate-checker.md` are new.
+- `seed/AGENTS.md`: new rules for gates and for naming what an ID means, and the process-lesson rule says a lesson found at a gate waits for the retro.
+
+**Projects in the middle of a phase**: artifacts already approved stay approved. "Applies to" lists that are already complete can stay as they are.
+
+## 0.10.1: 2026-12-19
+
+A clarification to G2. 0.10.0 asks that every action a rule describes appear in the stories and acceptance criteria, but doesn't say what counts as appearing. A criterion that checks only that the action is refused names it but never checks that it works, and a broad story ("manage my orders") could be read as including any action or none. Read loosely, the item passes actions that no spec would build. Read strictly, it fails stories that plainly include the action. Either way, the result depends on who reviews. No step, gate or tool changes.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: an action is covered only by a criterion that checks it succeeds, and a story covers it only when it names it or plainly includes it.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 3 says the same.
+
+## 0.10.0: 2026-12-19
+
+A new G2 item. G2 checked that the criteria cover every story, and that every rule lists the capabilities it applies to, but not that every action a rule describes appears in some story. A rule could say a suspended account can be reinstated, or that a setting can be changed later, while no story or criterion included that action. The rule's "Applies to" still named a capability, so the gate passed, but a spec starts from stories and criteria and could leave the action out. This adds a checklist item, so the version bumps minor.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: new item. Every action a business rule or a permission table describes appears in the stories and acceptance criteria of the capability that owns it.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 3 says to add a story and a criterion when a rule describes an action no story includes, and why.
+
+## 0.9.1: 2026-12-19
+
+A clarification to G2. 0.8.3 says a rule applies to every capability whose actions it constrains, but a rule that defines a quantity, such as a total or a count, doesn't read as a constraint on the actions that add to it or take from it. Reviewers listed only the capabilities that check or report the quantity, so a later spec for an action that changes it missed the rule, and each gate run found a few more. No step, gate or tool changes.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: a rule that defines a quantity constrains every action that changes that quantity, not only the actions that check or report it.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 3 says the same.
+- **[[docs/sdlc/templates/requirements|templates/requirements.md]]**: the Applies to placeholder says the same.
+
+## 0.9.0: 2026-12-19
+
+A new G2 item. G2 checked that each acceptance criterion is observable, but not that the criteria cover what the stories promise. A story could promise one thing ("they lose access at once") while its criteria and rules covered only part of it, and the gate passed. The part left uncovered is a rule nobody settled, so the code decides it. This adds a checklist item, so the version bumps minor.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: new item. Every user story is covered by at least one acceptance criterion that checks what it promises.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 2 says the same, and why.
+- **[[docs/sdlc/templates/prd|templates/prd.md]]**: the Acceptance criteria hint says the same.
+
+## 0.8.4: 2026-12-19
+
+A clarification to G2. 0.8.3 says a rule applies to every capability whose actions it limits, but doesn't say how that works for a capability that only presents actions other capabilities own, such as a user interface. Read literally, such a capability joins nearly every rule, which makes the list long and hides the capabilities that actually enforce each rule. Read loosely, the gate can pass or fail on the reviewer's choice. No step, gate or tool changes.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: a capability that only presents other capabilities' actions lists a rule only when its own criteria or Notes cite or describe it. It gets the other rules through the capabilities whose actions it presents.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 3 says the same.
+- **[[docs/sdlc/templates/requirements|templates/requirements.md]]**: the Applies to placeholder says the same.
+- **[[docs/sdlc/README|README.md]]**: `version` was still 0.8.0. It now matches this entry.
+
+## 0.8.3: 2026-12-19
+
+A clarification to G2. 0.8.2 asked that a business rule cite every capability it applies to, but it gave only one test: a rule cited in a capability's acceptance criteria. That test runs from capability to rule. Rules that applied without being cited stayed unlisted: a criterion that describes a rule's effect, one that brings rules in by naming their group ("the same rules as any upload"), and a rule that limits what a capability's action does. A later spec would miss those rules. No step, gate or tool changes.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: says when a rule applies to a capability, and asks for a check in both directions.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 3 says the same, and that only the capability-to-rule direction can be matched mechanically.
+- **[[docs/sdlc/templates/requirements|templates/requirements.md]]**: the Applies to placeholder lists the same cases.
+
+## 0.8.2: 2026-12-19
+
+A clarification to G2. It asked that business rules cite "the capabilities they apply to" without saying the list must be complete, so a rule could pass while missing a capability whose acceptance criteria cite it. A later spec finds the rules that bind its capability through that list, so a missing entry hides a rule from it. No step, gate or tool changes.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: a rule cites every capability it applies to, and a rule cited in a capability's acceptance criteria applies to that capability.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 3 says the same, and why.
+- **[[docs/sdlc/templates/requirements|templates/requirements.md]]**: the Applies to placeholder asks for every capability the rule constrains.
+
+## 0.8.1: 2026-12-17
+
+Two clarifications to G2. It asked for acceptance criteria on every capability, though Won't capabilities exist only so later work isn't forgotten. And it asked that every capability trace to the brief's problem or a success metric, which failed capabilities that come straight from an approved Scope item. What the check guards against is a capability invented outside the brief. No step, gate or tool changes.
+
+- **[[docs/sdlc/gates|gates.md]]**, G2: a Won't capability needs only an ID and a brief link. A capability traces back only to a closed list of brief sections (one or more), and no other: the problem, the users, the vision, a success metric, a Scope item (In or Out (later)) or a risk. "How they cope today" is context for the problem (cite the problem instead), "Constraints and assumptions" become NFRs and constraints, not capabilities, and nothing traces to an Open question. Adding a section to the list is a process change that needs your approval and a CHANGELOG entry.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]**: step 1 uses the same closed list; step 2 writes stories and criteria only for capabilities that aren't Won't.
+- **[[docs/sdlc/templates/prd|templates/prd.md]]**: the Brief link and Why placeholders, and a note that a Won't capability needs only its row.
+
 ## 0.8.0: 2026-12-16
 
 Two lessons from the first project's Gate 1. People rarely know which detail belongs to which phase, so Discovery hears rules and interface ideas early. With nowhere else to keep them, the first brief's Scope filled with requirement-level detail so it wouldn't be lost. And the glossary had no frontmatter, so its approval couldn't be recorded and the approved-docs hook didn't protect it.

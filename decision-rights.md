@@ -11,6 +11,8 @@ The "Enforced by" column says what actually holds the line. A rule enforced only
 | Decision / action | Agent | You | Enforced by |
 |---|---|---|---|
 | Research, draft artifacts | does it | approve at gate | gates |
+| Check a gate, and fix findings that need no decision | does it | answer the rest | `gate-checker` has read-only tools |
+| Approve a gate | recommends | approve | `/gate` can only be started by you |
 | Propose architecture, write ADR drafts | does it | accept | gate G3 |
 | Break work into tickets | does it | approve breakdown and priority | `/to-tickets` quiz, gate G4 |
 | Implement an approved ticket | does it | review plan and PR | plan mode, gate G5 |

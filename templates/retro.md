@@ -1,10 +1,14 @@
-# Retro: {feature} ({date})
+# Retro: {feature or phase} ({date})
 
 Process version used: {x.y.z}
 
+Gate runs: {for each gate: how many runs it took, how many had blocking findings, and what kept coming up}
+
+{A phase retro (after G1, G2 or G3) is named `YYYY-MM-DD-phase-N-<name>.md` and answers "n/a: no code yet" where a question is about code. A gate may start this file early, to save the process lessons it finds.}
+
 ## What was delivered
 
-{Capability / tickets, with links to PRs.}
+{Capability / tickets, or the phase's artifacts, with links to PRs.}
 
 ## What went well
 
@@ -25,7 +29,7 @@ Process version used: {x.y.z}
 
 ## Process lessons → promote
 
-Each row becomes an edit to `docs/sdlc/` plus a CHANGELOG entry.
+Lessons saved at a gate wait here until the retro. You decide each one, and the approved rows are promoted together: one process change to `docs/sdlc/` with one CHANGELOG entry.
 
 | Lesson | Process doc to change | Change |
 |---|---|---|
@@ -33,7 +37,7 @@ Each row becomes an edit to `docs/sdlc/` plus a CHANGELOG entry.
 
 ## Environment changes
 
-{Changes to [[AGENTS|AGENTS.md]], hooks, permissions or skills that `/retro` suggested, and whether they were applied.}
+{Changes to [[AGENTS|AGENTS.md]], hooks, permissions or skills that `/retro` suggested, and whether they were applied. `/retro` is optional for a phase.}
 
 ## Adoption level check
 

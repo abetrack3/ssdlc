@@ -69,13 +69,27 @@ Pick the size from the work, not the calendar: start at the lowest level that ho
 ## Steps
 
 1. **Pick the capability**: name its CAP ID and re-read its acceptance criteria, business rules, NFRs and the ADRs in its area. Find the carry-forward notes under Phase 4 that concern this capability: each one is taken up in the spec, or is dropped with your OK.
-2. **Talk it through**: discuss the feature in the conversation. Use `/grill-with-docs` when domain terms shift, or `/grill-me` when they don't. Any question that changes a business rule or NFR goes back to Phase 2 through change control.
+   - **Match the rules**: go through every business rule in the requirements and list the ones that apply to this capability, by the test in [[docs/sdlc/phases/04-planning#Matching the rules|Matching the rules]]. The spec cites each one. This is done here, one capability at a time, because a complete rule-to-capability table for the whole product is too large to keep right by hand.
+2. **Talk it through**: discuss the feature in the conversation. Use `/grill-with-docs` when domain terms shift, or `/grill-me` when they don't. When the discussion changes what a term means, update the glossary in the same change (an approved meaning needs your OK). Any question that changes a business rule or NFR goes back to Phase 2 through change control. A detail that concerns only this capability and changes no approved rule is settled in the spec.
 3. **Write the spec**: run `/to-spec`. It publishes the spec to the tracker. Check that the spec cites its CAP/BR/NFR IDs and relevant ADRs, uses glossary terms, and agree the **test seams** it proposes (as few and as high as possible).
 4. **Slice into tickets**: run `/to-tickets`. Each ticket is a slice (a narrow end-to-end path) with acceptance criteria and blocking edges. Push back on any ticket you couldn't verify on its own. Check every ticket against the [[docs/sdlc/phases/04-planning#Ticket contract|ticket contract]].
 5. **Check consistency**: read spec, tickets, PRD and requirements side by side. Every acceptance criterion of the capability is covered by a ticket; no ticket contradicts a business rule, NFR or ADR; nothing in the spec's scope is missing from the tickets, and nothing in the tickets is outside it.
-6. **Gate**: run `/gate 4`.
+6. **Gate**: run the gate loop for Gate 4 ([[docs/sdlc/gates#Running a gate|gates.md › Running a gate]]). When it ends, you decide with `/gate 4`.
 
 **First feature only**: ticket 01 is the walking skeleton from the architecture doc (stack setup, test runner, CI, one trivial end-to-end path, deployed to staging). It also adds the required CI checks to the branch rules.
+
+## Matching the rules
+
+"Applies to" in the requirements names at least one capability that owns each rule. It is a starting point, not a complete list, so read every rule and don't rely on that column. A rule applies to a capability when at least one of these holds:
+
+- "Applies to" names the capability.
+- The capability's acceptance criteria or Notes cite the rule.
+- Its criteria describe the rule's effect, or bring it in by naming a group ("the same rules as any order").
+- The rule constrains what one of the capability's actions does. A rule that defines a quantity (a total, a count, a balance) constrains every action that changes that quantity, not only the actions that check or report it.
+
+A capability that only presents actions other capabilities own (for example, a user interface over them) takes a rule only when its own criteria or Notes cite or describe it. It gets the other rules through the capabilities whose actions it presents.
+
+The result lives in the spec. A match that "Applies to" doesn't list is no error, and the approved requirements don't change for it.
 
 ## Feature-level handoffs
 
@@ -129,7 +143,7 @@ A ticket is **ready for development** when every task in it is actionable, order
 
 ## Done when
 
-Every acceptance criterion of the capability is covered by at least one ticket, every ticket meets the ticket contract and can be verified on its own, blocking edges are correct, the consistency check passed, the carry-forward notes under Phase 4 for this capability are taken up or dropped, and Gate 4 is approved.
+Every acceptance criterion of the capability is covered by at least one ticket, every ticket meets the ticket contract and can be verified on its own, the spec cites every rule that applies to the capability, blocking edges are correct, the consistency check passed, the carry-forward notes under Phase 4 for this capability are taken up or dropped, and Gate 4 is approved.
 
 ## Gate
 
@@ -143,6 +157,7 @@ Every acceptance criterion of the capability is covered by at least one ticket, 
 | Oversized ticket | It needs more than one session | Split until each fits; `/wayfinder` for huge efforts |
 | Spec as chat summary | The spec lacks IDs or testing decisions | Check citations and seams at step 3 |
 | Second plan | A separate plan doc or framework plan next to the spec | One spec, one ticket list per feature |
+| Missed rule | A rule that binds the capability first comes up in code review | Match every rule in step 1; don't rely on "Applies to" |
 | Silent rule change | A business rule changes inside a spec | Rule changes go to Phase 2 through change control |
 
 ## Lessons

@@ -58,7 +58,7 @@ git subtree add --prefix docs/sdlc sdlc main --squash
 
 Then copy from `docs/sdlc/seed/` to the repository root, restoring the leading dots (they are dropped in the seed so that Claude Code doesn't load a second `.claude/`):
 
-- `seed/claude/` → `.claude/` (`settings.json`, `hooks/guard-approved-docs.mjs`, `skills/gate/`).
+- `seed/claude/` → `.claude/` (`settings.json`, `hooks/guard-approved-docs.mjs`, `skills/gate/`, `skills/gate-check/`, `agents/gate-checker.md`).
 - `seed/pull-request-template.md` → wherever the code host reads a default PR template (for example `.github/PULL_REQUEST_TEMPLATE.md` on GitHub, `.gitlab/merge_request_templates/Default.md` on GitLab). If the host has none, keep it at `docs/pull-request-template.md` and paste it into each PR. Record the path in the toolchain record.
 - `seed/AGENTS.md` → `AGENTS.md`, unchanged: it names no product. It points to `README.md` for the product and holds "Commands" as "none yet" until Gate 3.
 
@@ -66,9 +66,9 @@ If the `sdlc` repository doesn't exist yet, this is the second project: create `
 
 Then create the product's own files:
 
-- `README.md`, written new for the product rather than copied: title, one-line description (filled in Discovery), the "Where to start" links and a status line.
+- `README.md`, written new for the product rather than copied: title, one-line description (filled in Discovery), the "Where to start" links and a status line. The gate approval keeps the status current from then on (at G1, G2, G3 and G6).
 - `.gitignore` (secrets, dependencies, OS noise; stack entries come after the stack ADR).
-- Create `docs/README.md` (the artifact map) and empty `docs/product/` and `docs/retros/` folders.
+- Create `docs/README.md` (the artifact map, with a Created column that the gate approval keeps current) and empty `docs/product/` and `docs/retros/` folders.
 - `docs/toolchain.md` from [[docs/sdlc/templates/toolchain|templates/toolchain.md]]: the record of this project's code host, CI and tracker. Steps 4–6 fill it in. Platform facts go here, never into `docs/sdlc/` ([[docs/sdlc/decisions/0006-process-names-needs-project-names-vendors|0006]]).
 
 Do **not** copy product artifacts (brief, PRD, ADRs, retros, glossary) from the previous project.
@@ -83,7 +83,7 @@ Skills are the process's moving parts, so check them, don't assume:
 
 - **Visible to your harness.** For Claude Code, each required skill is in `~/.claude/skills/` (or a plugin) and appears in the `/` menu of a new session. Installers that write to `~/.agents/skills/` link only into the harnesses chosen at install time.
 - **From the expected source.** Two skill packs can ship a skill with the same name (for example `tdd`), and installing the second one replaces the first everywhere it is linked. After every install, check the source of each required skill (the installer's lock file, such as `~/.agents/.skill-lock.json`, records it) and reinstall the expected one if it changed.
-- **Callable.** Open a new session and confirm `/to-spec`, `/to-tickets`, `/implement` and `/gate` are offered, and that the skills `/implement` calls (`tdd`, `code-review`) are the expected versions.
+- **Callable.** Open a new session and confirm `/to-spec`, `/to-tickets`, `/implement`, `/gate-check` and `/gate` are offered, and that the skills `/implement` calls (`tdd`, `code-review`) are the expected versions.
 
 ### 4. Code host and remote
 
@@ -143,7 +143,7 @@ Fill in the parts that are known now, and leave the rest marked "decided at G3":
 
 - Ask the agent to edit a test file whose frontmatter says `status: approved`: the approved-docs hook must ask first. Delete the test file afterwards.
 - Confirm `git push` asks, and `git push --force` is refused.
-- Confirm `/gate 1` loads and finds no brief yet (it should report fail, not crash).
+- In a new session, confirm `/gate-check 1` runs in the `gate-checker` subagent and finds no brief yet (it should report fail, not crash). If it says it stopped because the agent isn't loaded, check that `.claude/agents/gate-checker.md` was copied, then start another session.
 
 ## What AGENTS.md must contain
 
@@ -153,7 +153,7 @@ AGENTS.md is the agent's instruction manual. By the end of Phase 3 it must cover
 |---|---|---|
 | Product context | What the product is, one or two lines, pointing to the brief | Phase 1 |
 | Two layers | Process in `docs/sdlc/`, product artifacts elsewhere | Phase 0 |
-| Working rules | Phase doc first; approved means locked; spec discrepancy; one planning flow; process lessons; teach as you go | Phase 0 |
+| Working rules | Phase doc first; approved means locked; spec discrepancy; one planning flow; process lessons; gates; name what an ID means; teach as you go | Phase 0 |
 | Technology stack | Language, framework, database, hosting, pointing to the stack ADR | G3 |
 | Commands | Install, run, test, typecheck, lint, format, build | G3, then the walking skeleton |
 | Coding conventions | Pointer to `CODING_STANDARDS.md` (the Phase 5 coding rules plus stack conventions), which `/code-review` also reads | G3 |
