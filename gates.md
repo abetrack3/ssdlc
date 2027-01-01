@@ -85,7 +85,7 @@ The **final report** gives each item's verdict and evidence, the fixes made sinc
 | Traceability | A missing or wrong link to the artifact upstream | The agent fixes the link. If nothing upstream asks for the item, it is scope creep: you decide |
 | Later phase | Detail that belongs to a phase still to come | Moved to the carry-forward notes |
 
-A finding **blocks** when a checklist item fails because of it, when it needs your decision, or when it is scope creep. Drift from a source of truth doesn't block: the agent corrects the copy to match the source. Observations, process lessons and later-phase findings never block.
+A finding **blocks** when a checklist item fails because of it, when it needs your decision, or when it is scope creep. Drift from a source of truth doesn't block unless a checklist item fails because of it: the agent corrects the copy to match the source. Observations, process lessons and later-phase findings never block.
 
 For rules, the source of truth is the requirements. For capabilities, stories and acceptance criteria, it is the PRD.
 
@@ -156,7 +156,7 @@ What the words in these items mean:
 **Approves:** [[docs/architecture|docs/architecture.md]], `docs/adr/`, [[docs/product/ux-flows|docs/product/ux-flows.md]], `docs/quality/test-strategy.md`, `CODING_STANDARDS.md`
 **Reads:** the PRD, the requirements, the glossary, the carry-forward notes, [[docs/sdlc/phases/05-build#Coding rules|Phase 5 › Coding rules]]
 
-- [ ] The stack ADR is accepted; every other hard-to-reverse choice has an ADR
+- [ ] The stack ADR is ready to be accepted: its choice is made, with the options and the reasons recorded. Its status stays `proposed` until the approval commit. Every other hard-to-reverse choice has an ADR
 - [ ] Every NFR maps to a design element
 - [ ] The data model covers every Must capability and every business rule that constrains data
 - [ ] Interfaces (internal and external) are described as contracts
@@ -165,6 +165,7 @@ What the words in these items mean:
 - [ ] The test strategy names test levels, the test runner, and what runs in CI
 - [ ] `CODING_STANDARDS.md` exists with the stack conventions and architectural boundaries, and brings in the Phase 5 coding rules
 - [ ] The walking skeleton and the deployment target are described
+- [ ] Nothing in the design contradicts a business rule, an NFR or an acceptance criterion. Where the design gives a number, such as a delay, a limit or a schedule, it is compared with the rule or target it serves. A contradiction fails this item even when the agent can correct it, so that the corrected design is checked again
 - [ ] Terms are used as the glossary defines them. Where an artifact uses a term more broadly or more narrowly, the glossary is updated or the artifact is reworded, and you decide which
 - [ ] Every carry-forward note under Phase 3 is taken up (with where it went) or dropped with your OK
 

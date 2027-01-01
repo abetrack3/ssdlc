@@ -59,7 +59,7 @@ Walk every boundary in the context diagram with STRIDE: spoofing, tampering, rep
 
 | Threat (STRIDE) | Asset / boundary | Mitigation |
 |---|---|---|
-| {what could go wrong} | {what is exposed} | {what prevents or limits it} |
+| {what could go wrong} | {what is exposed} | {what prevents or limits it, or "Accepted", and then it is also under Open questions} |
 
 ## NFR coverage
 
@@ -73,4 +73,4 @@ Walk every boundary in the context diagram with STRIDE: spoofing, tampering, rep
 
 ## Open questions
 
-{Anything unsettled before Gate 3.}
+{Anything unsettled before Gate 3, and every threat that the threat list accepts instead of mitigating.}
