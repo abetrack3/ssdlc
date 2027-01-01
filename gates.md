@@ -52,7 +52,7 @@ A gate has two parts: a **check**, which agents run, and an **approval**, which 
 
 The check reads the artifacts on the gate's Approves and Reads lines. It gives every item one verdict, with the file and section as evidence:
 
-- **pass**, **fail** or **n/a**. A verdict without a citation counts as a fail.
+- **pass**, **fail** or **n/a**. A verdict without a citation counts as a fail. An item whose only gap is already recorded in the artifact as an accepted risk passes, and its verdict names that risk.
 - **unclear**, when the item itself can be read two ways and the verdict depends on which. You pick the reading for this gate; fixing the item's wording is a process lesson.
 
 Each finding also gets one category from [[docs/sdlc/gates#Finding categories|Finding categories]].
@@ -85,7 +85,7 @@ The **final report** gives each item's verdict and evidence, the fixes made sinc
 | Traceability | A missing or wrong link to the artifact upstream | The agent fixes the link. If nothing upstream asks for the item, it is scope creep: you decide |
 | Later phase | Detail that belongs to a phase still to come | Moved to the carry-forward notes |
 
-A finding **blocks** when a checklist item fails because of it, when it needs your decision, or when it is scope creep. Drift from a source of truth doesn't block: the agent corrects the copy to match the source. Observations, process lessons and later-phase findings never block.
+A finding **blocks** when a checklist item fails because of it, when it needs your decision, or when it is scope creep. Drift from a source of truth doesn't block unless a checklist item fails because of it: the agent corrects the copy to match the source. Observations, process lessons and later-phase findings never block.
 
 For rules, the source of truth is the requirements. For capabilities, stories and acceptance criteria, it is the PRD.
 
@@ -144,19 +144,19 @@ What the words in these items mean:
 - [ ] Every user story is covered by at least one acceptance criterion: whatever a story promises ("at once", "so that a leaked credential stops working") is checked by a criterion. A promise no criterion checks is a rule left for the code to decide
 - [ ] Every action a business rule or a permission table describes ("a suspended account can be reinstated", "an order can be edited after it is placed") appears in the stories and acceptance criteria of the capability that owns it. A spec starts from stories and criteria, so an action that exists only in a rule gets built by guesswork or not at all. An action counts as covered only when a criterion checks that it succeeds: a criterion that checks only its refusal doesn't cover it. A story covers an action when it names the action or plainly includes it: "change my notification settings" includes turning one notification off, but "cancel or refund an order" doesn't include refunding one item of it
 - [ ] Every NFR has a measurable target or a binary check
-- [ ] Business rules are listed with IDs, don't contradict each other, and each names at least one capability that owns it under "Applies to". That list is a starting point, not a complete one: matching every rule to a capability happens in Phase 4, one capability at a time, and is checked at G4
+- [ ] Business rules are listed with IDs, don't contradict each other, and each names at least one capability that owns it under "Applies to". "All" doesn't count as an owner: a rule about everything still names the capability whose criteria check it. That list is a starting point, not a complete one: matching every rule to a capability happens in Phase 4, one capability at a time, and is checked at G4
 - [ ] Every capability traces back only to these sections of the approved brief (one or more), and no other: the problem, the users, the vision, a success metric, a Scope item (In or Out (later)) or a risk. The other sections are excluded: "How they cope today" is context for the problem (cite the problem instead), "Constraints and assumptions" become NFRs and constraints, not capabilities, and nothing traces to an Open question. Adding a section to this list is a process change: it needs your approval and a CHANGELOG entry
 - [ ] External interfaces and constraints are listed
 - [ ] Terms are used as the glossary defines them. Where an artifact uses a term more broadly or more narrowly, the glossary is updated or the artifact is reworded, and you decide which
 - [ ] Out-of-scope is explicit
-- [ ] Every carry-forward note under Phase 2 is taken up (with where it went), moved to Phase 4 by [[docs/sdlc/phases/02-requirements#The depth test|the depth test]], or dropped with your OK
+- [ ] Every carry-forward note under Phase 2 is taken up (with where it went), moved to Phase 4 by [[docs/sdlc/phases/02-requirements#The depth test|the depth test]], moved to Phase 3 because it is a design choice (how the product does something, not what it must do), or dropped with your OK
 
 ## G3 Design
 
 **Approves:** [[docs/architecture|docs/architecture.md]], `docs/adr/`, [[docs/product/ux-flows|docs/product/ux-flows.md]], `docs/quality/test-strategy.md`, `CODING_STANDARDS.md`
 **Reads:** the PRD, the requirements, the glossary, the carry-forward notes, [[docs/sdlc/phases/05-build#Coding rules|Phase 5 › Coding rules]]
 
-- [ ] The stack ADR is accepted; every other hard-to-reverse choice has an ADR
+- [ ] The stack ADR is ready to be accepted: its choice is made, with the options and the reasons recorded. Its status stays `proposed` until the approval commit. Every other hard-to-reverse choice has an ADR
 - [ ] Every NFR maps to a design element
 - [ ] The data model covers every Must capability and every business rule that constrains data
 - [ ] Interfaces (internal and external) are described as contracts
@@ -165,6 +165,7 @@ What the words in these items mean:
 - [ ] The test strategy names test levels, the test runner, and what runs in CI
 - [ ] `CODING_STANDARDS.md` exists with the stack conventions and architectural boundaries, and brings in the Phase 5 coding rules
 - [ ] The walking skeleton and the deployment target are described
+- [ ] Nothing in the design contradicts a business rule, an NFR or an acceptance criterion. Where the design gives a number, such as a delay, a limit or a schedule, it is compared with the rule or target it serves. A contradiction fails this item even when the agent can correct it, so that the corrected design is checked again
 - [ ] Terms are used as the glossary defines them. Where an artifact uses a term more broadly or more narrowly, the glossary is updated or the artifact is reworded, and you decide which
 - [ ] Every carry-forward note under Phase 3 is taken up (with where it went) or dropped with your OK
 
