@@ -2,6 +2,17 @@
 
 Versioning: while the version is `0.x`, every change bumps the minor or patch number. From `1.0.0`: **major** when a phase or gate changes, **minor** when a step or tool changes, **patch** for wording and clarifications.
 
+## 0.11.2: 2027-01-01
+
+Four lessons from running Gate 2 again after design work had changed the requirements. Two rules of the check could be read two ways, one way for a note to leave Phase 2 was missing, and user actions first drawn in the user flows reached the PRD only when the gate found them. No phase, gate or checklist item is added.
+
+- **[[docs/sdlc/gates|gates.md]]**, The check: an item whose only gap is already an accepted risk passes, and its verdict names the risk.
+- **gates.md**, G2: "all" doesn't count as the owner of a business rule. A carry-forward note that is a design choice may move to Phase 3.
+- **[[docs/sdlc/phases/02-requirements|Phase 2]]** steps 1 and 3 and "Done when", and **[[docs/sdlc/templates/requirements|templates/requirements.md]]**, say the same about G2.
+- **[[docs/sdlc/phases/03-design|Phase 3]]** step 6: an action in a user flow that no story includes goes back to the PRD at once, through change control.
+
+**Projects in the middle of Phase 3**: check the user flows already written for actions without a story.
+
 ## 0.11.1: 2026-12-23
 
 Three lessons from the first run of the new gate check. The check ran right after the seed was copied, before the read-only agent was loaded, so it went ahead in an agent that could write files. Two G1 items could also be read two ways. No phase or gate is added.

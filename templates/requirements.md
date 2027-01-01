@@ -11,7 +11,7 @@ The lightweight SRS: rules and qualities the system must have, independent of ho
 
 | ID | Rule | Applies to |
 |---|---|---|
-| BR-01 | {a rule the domain imposes, e.g. limits, calculations, ordering; it passes Phase 2's depth test} | {at least one CAP-xx that owns it: a starting point, not a complete list. Phase 4 matches every rule to each capability} |
+| BR-01 | {a rule the domain imposes, e.g. limits, calculations, ordering; it passes Phase 2's depth test} | {at least one CAP-xx that owns it, never "all": a starting point, not a complete list. Phase 4 matches every rule to each capability} |
 
 ## Non-functional requirements
 
